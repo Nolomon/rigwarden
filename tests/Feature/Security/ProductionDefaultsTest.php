@@ -1,8 +1,12 @@
 <?php
 
 use App\Models\User;
+use App\Providers\AppServiceProvider;
+use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\MissingAttributeException;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
@@ -32,6 +36,22 @@ test('models are strict outside production', function () {
     $user = User::query()->select('id')->findOrFail(User::factory()->create()->id);
 
     expect(fn () => $user->email)->toThrow(MissingAttributeException::class);
+});
+
+test('production generates HTTPS URLs and redirects', function () {
+    app()->detectEnvironment(fn () => 'production');
+    (new AppServiceProvider(app()))->boot();
+
+    expect(url('/dashboard'))->toStartWith('https://')
+        ->and(redirect()->route('dashboard')->getTargetUrl())->toStartWith('https://');
+});
+
+test('production refuses destructive database commands', function () {
+    app()->detectEnvironment(fn () => 'production');
+    (new AppServiceProvider(app()))->boot();
+
+    expect(Artisan::call('db:wipe', ['--force' => true]))->toBe(Command::FAILURE)
+        ->and(Schema::hasTable('users'))->toBeTrue();
 });
 
 test('session cookies are secure in production', function () {
