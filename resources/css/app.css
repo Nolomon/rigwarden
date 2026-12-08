@@ -9,17 +9,17 @@
 
 /*
  * Rigwarden theme: an ASIC hashboard. Solder-mask green surfaces, copper
- * accents, silkscreen-white text. Display type is Chakra Petch (square,
- * technical, like board silkscreen), body is Barlow, and JetBrains Mono is
- * reserved for real machine values: IP addresses, pool URLs, worker names.
+ * accents, silkscreen-white text. Display type is Space Grotesk (the
+ * geometric grotesk crypto products lean on), body is Geist for readability
+ * at small sizes, and Geist Mono is reserved for real machine values: IP
+ * addresses, pool URLs, worker names.
  */
 @theme {
     --font-sans:
-        'Barlow', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Geist', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
         'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-display: 'Chakra Petch', 'Barlow', ui-sans-serif, sans-serif;
-    --font-mono:
-        'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-display: 'Space Grotesk', 'Geist', ui-sans-serif, sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -78,28 +78,29 @@
     --color-silk: #e9efe8;
     --color-tin: #9db5aa;
 
-    --animate-chip-wake: chip-wake 2.4s ease-out both;
+    /* One pulse per chip every 4s; the per-chip delay turns it into a wave. */
+    --animate-chip-pulse: chip-pulse 4s ease-in-out infinite;
 
-    @keyframes chip-wake {
+    @keyframes chip-pulse {
         0%,
-        40% {
-            background-color: var(--color-board-raised);
-            box-shadow: none;
+        15% {
+            opacity: 0;
         }
-        55% {
-            background-color: color-mix(
-                in oklab,
-                var(--color-copper) 55%,
-                var(--color-board-raised)
-            );
-            box-shadow: 0 0 18px
-                color-mix(in oklab, var(--color-copper) 45%, transparent);
+        30% {
+            opacity: 1;
         }
+        55%,
         100% {
-            background-color: var(--color-board-raised);
-            box-shadow: none;
+            opacity: 0;
         }
     }
+}
+
+/* The lit state of a hashboard chip; animate-chip-pulse fades it in and out. */
+@utility chip-glow {
+    background-color: color-mix(in oklab, var(--color-copper) 55%, transparent);
+    box-shadow: 0 0 18px
+        color-mix(in oklab, var(--color-copper) 45%, transparent);
 }
 
 :root {
@@ -212,11 +213,5 @@
         background-size:
             72px 100%,
             100% 72px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .animate-chip-wake {
-        animation: none;
     }
 }
