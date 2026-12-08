@@ -1,7 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import AppLogo from '@/components/app-logo';
 import { Hashboard } from '@/components/brand/hashboard';
-import { PoolChangeReceipt } from '@/components/brand/pool-change-receipt';
 import { Button } from '@/components/ui/button';
 import { dashboard, home, login, register } from '@/routes';
 
@@ -16,7 +15,7 @@ const facts = [
     },
     {
         term: 'A history you can trust',
-        detail: 'Each change records who made it, when, from which IP address, and the old and new pool. Nobody can edit it afterwards.',
+        detail: 'Each change records who made it, when, from which IP address, and the old and new pool. Nobody can edit it afterward.',
     },
 ];
 
@@ -87,9 +86,7 @@ export default function Welcome() {
                         </div>
                     </section>
 
-                    <Hashboard className="min-h-80">
-                        <PoolChangeReceipt />
-                    </Hashboard>
+                    <Hashboard />
                 </main>
 
                 <section className="border-t">
