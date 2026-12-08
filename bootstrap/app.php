@@ -17,7 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->append(SetSecurityHeaders::class);
+        // First, so responses that earlier global middleware returns (maintenance,
+        // oversized posts) get the headers too.
+        $middleware->prepend(SetSecurityHeaders::class);
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
