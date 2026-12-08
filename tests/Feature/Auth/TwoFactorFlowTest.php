@@ -4,8 +4,9 @@ use App\Models\User;
 use Laravel\Fortify\Features;
 use PragmaRX\Google2FA\Google2FA;
 
+// TOTP 2FA is a product requirement, so turning it off must fail these tests, not skip them.
 beforeEach(function () {
-    $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
+    expect(Features::enabled(Features::twoFactorAuthentication()))->toBeTrue();
 });
 
 /**
