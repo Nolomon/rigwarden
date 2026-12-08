@@ -7,11 +7,14 @@ import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
 // The server renders config('app.name') into the layout, so the title never
-// drifts from the app name the way a build-time env variable can.
+// drifts from the app name the way a build-time env variable can. During SSR
+// there is no document yet, so the default name is used.
 const appName =
-    document
-        .querySelector<HTMLMetaElement>('meta[name="application-name"]')
-        ?.content.trim() || 'Rigwarden';
+    (typeof document === 'undefined'
+        ? undefined
+        : document
+              .querySelector<HTMLMetaElement>('meta[name="application-name"]')
+              ?.content.trim()) || 'Rigwarden';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
