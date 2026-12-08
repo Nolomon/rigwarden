@@ -29,7 +29,6 @@ yarn-error.log
 /.zed
 /.agents
 /.amp
-/.claude
 /.codex
 /.cursor
 /.factory
@@ -37,9 +36,11 @@ yarn-error.log
 /.junie
 /.kiro
 /.pi
-/.mcp.json
-/AGENTS.md
 /CLAUDE.md
-/boost.json
 /opencode.json
 /opencode.jsonc
+/.claude/settings.local.json
+/.claude/worktrees
+
+# Local phase-review reports (may describe unfixed security problems)
+/.reviews
