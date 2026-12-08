@@ -19,6 +19,8 @@ test('production requires long, mixed, uncompromised passwords', function () {
 
     expect(Validator::make(['password' => 'password'], $rules)->fails())->toBeTrue()
         ->and(Validator::make(['password' => 'correct-horse-9'], $rules)->fails())->toBeTrue()
+        // Meets every rule except the 12-character minimum.
+        ->and(Validator::make(['password' => 'Ab-9xyzwq'], $rules)->fails())->toBeTrue()
         ->and(Validator::make(['password' => 'Correct-Horse-Battery-9'], $rules)->passes())->toBeTrue();
 });
 
