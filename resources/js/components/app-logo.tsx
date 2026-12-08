@@ -1,17 +1,47 @@
 import { usePage } from '@inertiajs/react';
 
 import AppLogoIcon from '@/components/app-logo-icon';
+import { cn } from '@/lib/utils';
 
-export default function AppLogo() {
+/**
+ * The mark and the app name. `lg` is for the sparse public and sign-in pages;
+ * the default fits the sidebar header, which also shows the mark alone when
+ * collapsed. `lg` stays default-sized on phones so the header fits at 320px.
+ */
+export default function AppLogo({
+    size = 'default',
+}: {
+    size?: 'default' | 'lg';
+}) {
     const { name } = usePage().props;
+    const large = size === 'lg';
 
     return (
         <>
-            <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-board text-copper">
-                <AppLogoIcon className="size-5" />
+            <div
+                className={cn(
+                    'flex aspect-square items-center justify-center bg-board text-copper',
+                    large
+                        ? 'size-8 rounded-md sm:size-10 sm:rounded-lg'
+                        : 'size-8 rounded-md',
+                )}
+            >
+                <AppLogoIcon
+                    className={large ? 'size-5 sm:size-7' : 'size-5'}
+                />
             </div>
-            <div className="ml-1 grid flex-1 text-left">
-                <span className="truncate font-display text-base leading-tight font-semibold tracking-wide">
+            <div
+                className={cn(
+                    'grid flex-1 text-left',
+                    large ? 'ml-1 sm:ml-2' : 'ml-1',
+                )}
+            >
+                <span
+                    className={cn(
+                        'truncate font-display leading-tight font-semibold tracking-wide',
+                        large ? 'text-base sm:text-xl' : 'text-base',
+                    )}
+                >
                     {name}
                 </span>
             </div>
