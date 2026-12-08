@@ -11,7 +11,19 @@ const MAX_ATTEMPTS = 4;
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const input = JSON.parse(readFileSync(0, 'utf8'));
-const run = (command, args) => spawnSync(command, args, { cwd: root, encoding: 'utf8' });
+// The hook itself has 60 seconds. Git must fail fast instead of prompting for
+// credentials or waiting on an unreachable remote.
+const run = (command, args) =>
+  spawnSync(command, args, {
+    cwd: root,
+    encoding: 'utf8',
+    timeout: 45_000,
+    env: {
+      ...process.env,
+      GIT_TERMINAL_PROMPT: '0',
+      GIT_SSH_COMMAND: process.env.GIT_SSH_COMMAND ?? 'ssh -o BatchMode=yes -o ConnectTimeout=10',
+    },
+  });
 const git = (...args) => run('git', args).stdout?.trim() ?? '';
 const allowStop = () => process.exit(0);
 const say = (output) => {
@@ -48,6 +60,20 @@ const read = (name) => {
 const state = read(`phase-${phase}.state`);
 if (state === `complete ${commit}`) allowStop();
 
+// Every block counts as an attempt, including "can't start", so a stack
+// problem nobody can fix doesn't block every turn forever.
+const session = String(input.session_id ?? 'unknown').replace(/[^A-Za-z0-9-]/g, '');
+const attemptsFile = `phase-${phase}.attempts-${session}`;
+const [seen, count] = read(attemptsFile).split(' ');
+const attempt = seen === commit ? Number(count) + 1 : 1;
+if (attempt > MAX_ATTEMPTS) {
+  say({
+    systemMessage: `The Phase ${phase} review hasn't started or finished after ${MAX_ATTEMPTS} attempts. See .reviews/phase-${phase}.md, if it exists. To continue, ask Claude to run the phase-review skill for Phase ${phase}.`,
+  });
+}
+mkdirSync(reviews, { recursive: true });
+writeFileSync(join(reviews, attemptsFile), `${commit} ${attempt}`);
+
 const onlyIfBuilt = `If this conversation didn't build Phase ${phase}, don't do this; just stop.`;
 
 // An interrupted review may have left its fix branch checked out or half done.
@@ -64,18 +90,6 @@ if (state !== `in-progress ${commit}`) {
     });
   }
 }
-
-const session = String(input.session_id ?? 'unknown').replace(/[^A-Za-z0-9-]/g, '');
-const attemptsFile = `phase-${phase}.attempts-${session}`;
-const [seen, count] = read(attemptsFile).split(' ');
-const attempt = seen === commit ? Number(count) + 1 : 1;
-if (attempt > MAX_ATTEMPTS) {
-  say({
-    systemMessage: `The Phase ${phase} review hasn't finished after ${MAX_ATTEMPTS} attempts. See .reviews/phase-${phase}.md, if it exists. To continue, ask Claude to run the phase-review skill for Phase ${phase}.`,
-  });
-}
-mkdirSync(reviews, { recursive: true });
-writeFileSync(join(reviews, attemptsFile), `${commit} ${attempt}`);
 
 say({
   decision: 'block',
