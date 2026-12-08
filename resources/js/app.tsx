@@ -6,7 +6,12 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+// The server renders config('app.name') into the layout, so the title never
+// drifts from the app name the way a build-time env variable can.
+const appName =
+    document
+        .querySelector<HTMLMetaElement>('meta[name="application-name"]')
+        ?.content.trim() || 'Rigwarden';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
@@ -32,7 +37,7 @@ void createInertiaApp({
         );
     },
     progress: {
-        color: '#4B5563',
+        color: '#e0924f',
     },
 });
 
