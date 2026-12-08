@@ -4,6 +4,25 @@ use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
 /**
+ * Git settings that keep the scratch repository apart from the caller's own
+ * repository and config, even when the tests run from inside a git command.
+ *
+ * @return array<string, string|false>
+ */
+function scratchGitEnvironment(): array
+{
+    return [
+        'GIT_DIR' => false,
+        'GIT_WORK_TREE' => false,
+        'GIT_INDEX_FILE' => false,
+        'GIT_OBJECT_DIRECTORY' => false,
+        'GIT_COMMON_DIR' => false,
+        'GIT_CONFIG_GLOBAL' => '/dev/null',
+        'GIT_CONFIG_NOSYSTEM' => '1',
+    ];
+}
+
+/**
  * Run git in a scratch repository with a fixed identity and no hooks.
  */
 function scratchGit(string $directory, string ...$arguments): void
@@ -12,7 +31,7 @@ function scratchGit(string $directory, string ...$arguments): void
         'git', '-c', 'user.name=Test', '-c', 'user.email=test@example.com',
         '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null',
         ...$arguments,
-    ], $directory))->mustRun();
+    ], $directory, scratchGitEnvironment()))->mustRun();
 }
 
 test('the phase stack script uses the default base when no other phase has branches', function () {
@@ -31,7 +50,7 @@ test('the phase stack script uses the default base when no other phase has branc
         scratchGit($work, 'switch', '--quiet', '-c', 'phase1/01-first');
         scratchGit($work, 'commit', '--quiet', '--allow-empty', '-m', 'first');
 
-        $stack = new Process([$script, '1'], $work);
+        $stack = new Process([$script, '1'], $work, scratchGitEnvironment());
         $stack->run();
 
         expect($stack->getExitCode())->toBe(0)

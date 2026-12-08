@@ -32,7 +32,7 @@ base="${2:-}"
 if [ -z "$base" ]; then
   base="$default_base"
   below="$(git for-each-ref --format='%(refname:short)' 'refs/heads/phase*/**' |
-    { grep -v -- "^phase$phase/" || true; } | sort -V | while IFS= read -r other; do
+    { grep -v -- "^phase$phase/" || [ $? -eq 1 ]; } | sort -V | while IFS= read -r other; do
       if git merge-base --is-ancestor "$other" "$first" &&
         ! git merge-base --is-ancestor "$other" "$default_base"; then
         echo "$other"
