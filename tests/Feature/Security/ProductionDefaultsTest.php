@@ -1,0 +1,50 @@
+<?php
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\MissingAttributeException;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
+
+test('production requires long, mixed, uncompromised passwords', function () {
+    app()->detectEnvironment(fn () => 'production');
+    Http::preventStrayRequests();
+    Http::fake(['api.pwnedpasswords.com/*' => Http::response('')]);
+
+    $rules = ['password' => Password::defaults()];
+
+    expect(Validator::make(['password' => 'password'], $rules)->fails())->toBeTrue()
+        ->and(Validator::make(['password' => 'correct-horse-9'], $rules)->fails())->toBeTrue()
+        ->and(Validator::make(['password' => 'Correct-Horse-Battery-9'], $rules)->passes())->toBeTrue();
+});
+
+test('production rejects passwords found in breaches', function () {
+    app()->detectEnvironment(fn () => 'production');
+    $password = 'Correct-Horse-Battery-9';
+    $suffix = strtoupper(substr(sha1($password), 5));
+    Http::preventStrayRequests();
+    Http::fake(['api.pwnedpasswords.com/*' => Http::response("{$suffix}:42")]);
+
+    expect(Validator::make(['password' => $password], ['password' => Password::defaults()])->fails())->toBeTrue();
+});
+
+test('models are strict outside production', function () {
+    $user = User::query()->select('id')->findOrFail(User::factory()->create()->id);
+
+    expect(fn () => $user->email)->toThrow(MissingAttributeException::class);
+});
+
+test('session cookies are secure in production', function () {
+    expect(config('session.secure'))->toBeFalsy();
+
+    $original = [$_SERVER['APP_ENV'] ?? null, $_ENV['APP_ENV'] ?? null];
+    $_SERVER['APP_ENV'] = $_ENV['APP_ENV'] = 'production';
+
+    try {
+        $config = require config_path('session.php');
+    } finally {
+        [$_SERVER['APP_ENV'], $_ENV['APP_ENV']] = $original;
+    }
+
+    expect($config['secure'])->toBeTrue();
+});

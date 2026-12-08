@@ -32,9 +32,9 @@ Don't change these without asking.
 ### Done when
 
 - [x] `AGENTS.md`, `.claude/` (settings, plugins, phase gate, phase review), and Laravel Boost's MCP server and skills are committed and work.
-- [ ] CI runs formatting, linting, TypeScript, Larastan, and the test suite on SQLite and PostgreSQL, plus `composer audit` and `npm audit`, and passes.
-- [ ] Production hardening is in place and tested: security headers, strict passwords, HTTPS-only cookies and redirects in production, and strict Eloquent models.
-- [ ] Registration, sign-in, and TOTP 2FA (enable, confirm, challenge, recovery codes) work and are covered by feature tests.
+- [x] CI runs formatting, linting, TypeScript, Larastan, and the test suite on SQLite and PostgreSQL, plus `composer audit` and `npm audit`, and passes.
+- [x] Production hardening is in place and tested: security headers, strict passwords, HTTPS-only cookies and redirects in production, and strict Eloquent models.
+- [x] Registration, sign-in, and TOTP 2FA (enable, confirm, challenge, recovery codes) work and are covered by feature tests.
 - [ ] The app has its own name, logo, theme, landing page, and app shell, and looks finished in dark and light mode on desktop and mobile.
 
 ### Needs Nour
