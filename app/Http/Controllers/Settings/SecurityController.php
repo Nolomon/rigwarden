@@ -8,6 +8,7 @@ use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -57,9 +58,13 @@ class SecurityController extends Controller
      */
     public function update(PasswordUpdateRequest $request, #[CurrentUser] User $user): RedirectResponse
     {
-        $user->update([
-            'password' => $request->password,
-        ]);
+        $password = $request->string('password')->value();
+
+        $user->update(['password' => $password]);
+
+        // Other devices still hold the old password hash, so AuthenticateSession
+        // signs them out. This keeps this device's remember-me cookie valid.
+        Auth::logoutOtherDevices($password);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Password updated.')]);
 
