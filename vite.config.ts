@@ -14,9 +14,9 @@ export default defineConfig({
             fonts: [
                 // Downloaded at build time and served from /build, so the
                 // CSP needs no third-party font origin.
-                bunny('Barlow', { weights: [400, 500, 600] }),
-                bunny('Chakra Petch', { weights: [500, 600] }),
-                bunny('JetBrains Mono', { weights: [400, 500] }),
+                bunny('Geist', { weights: [400, 500, 600] }),
+                bunny('Space Grotesk', { weights: [500, 600, 700] }),
+                bunny('Geist Mono', { weights: [400, 500] }),
             ],
         }),
         inertia(),
