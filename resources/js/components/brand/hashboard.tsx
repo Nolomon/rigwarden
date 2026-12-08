@@ -25,7 +25,7 @@ export function Hashboard({ className }: { className?: string }) {
     return (
         <div
             className={cn(
-                'rounded-xl bg-board p-(--pad) ring-1 ring-board-line [--gap:1.25rem] [--pad:1.5rem] sm:[--gap:1.75rem] sm:[--pad:2rem]',
+                'rounded-[1.375rem] glass p-(--pad) [--gap:1.25rem] [--pad:1.5rem] sm:[--gap:1.75rem] sm:[--pad:2rem]',
                 className,
             )}
             aria-hidden="true"
@@ -77,14 +77,14 @@ export function Hashboard({ className }: { className?: string }) {
                                     }}
                                 />
                             ) : null}
-                            <div className="relative size-full rounded-[3px] bg-board-raised ring-1 ring-board-line">
+                            <div className="relative size-full rounded-lg bg-background bg-linear-135 from-(--glass-from) to-(--glass-to) ring-1 ring-(--glass-border)">
                                 <span
-                                    className="absolute inset-0 animate-chip-pulse rounded-[3px] chip-glow opacity-0 motion-reduce:animate-none"
+                                    className="absolute inset-0 animate-chip-pulse rounded-lg chip-glow opacity-0 motion-reduce:animate-none"
                                     style={{
                                         animationDelay: `${(row + column) * WAVE_STEP_MS}ms`,
                                     }}
                                 />
-                                <div className="absolute inset-[28%] rounded-[2px] ring-1 ring-copper/35" />
+                                <div className="absolute inset-[30%] rounded-[3px] ring-1 ring-copper/35" />
                             </div>
                         </div>
                     );

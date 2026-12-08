@@ -44,7 +44,7 @@ export default function Dashboard() {
                 )}
 
                 <section className="flex flex-1 flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-16 text-center">
-                    <span className="flex size-12 items-center justify-center rounded-md bg-board text-copper">
+                    <span className="flex size-12 items-center justify-center rounded-2xl tile-copper">
                         <AppLogoIcon className="size-7" />
                     </span>
                     <h2 className="text-lg font-semibold">No miners yet</h2>
