@@ -191,27 +191,3 @@
         @apply font-display;
     }
 }
-
-@layer utilities {
-    /* Copper traces running between chips on the hashboard panels. */
-    .bg-traces {
-        background-color: var(--color-board);
-        background-image:
-            linear-gradient(
-                90deg,
-                transparent 47%,
-                color-mix(in oklab, var(--color-copper) 22%, transparent) 47%,
-                color-mix(in oklab, var(--color-copper) 22%, transparent) 53%,
-                transparent 53%
-            ),
-            linear-gradient(
-                transparent 47%,
-                color-mix(in oklab, var(--color-copper) 14%, transparent) 47%,
-                color-mix(in oklab, var(--color-copper) 14%, transparent) 53%,
-                transparent 53%
-            );
-        background-size:
-            72px 100%,
-            100% 72px;
-    }
-}
