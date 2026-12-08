@@ -4,18 +4,18 @@ import { Hashboard } from '@/components/brand/hashboard';
 import { Button } from '@/components/ui/button';
 import { dashboard, home, login, register } from '@/routes';
 
-const facts = [
+const benefits = [
     {
-        term: 'Only you control your miners',
-        detail: 'Each miner belongs to one account. Nobody else can see it or point it at another pool.',
+        term: 'Hijacks leave a trail',
+        detail: 'Every pool change is tied to an account, a time and an IP address. You know who repointed a miner and when, instead of finding out on payout day.',
     },
     {
-        term: 'Mistakes caught before they cost you',
-        detail: 'A pool address is checked before it’s saved, so a typo never leaves a miner idle.',
+        term: 'A leaked password isn’t enough',
+        detail: 'Lock sign-in with two-factor authentication, and repeated changes are throttled, so one compromised login can’t quietly repoint your fleet.',
     },
     {
-        term: 'Every change on record',
-        detail: 'See who changed a pool, when, from where, and what it was before. The history can’t be edited.',
+        term: 'Proof your clients can trust',
+        detail: 'Running miners for others? Show exactly what changed, when and from where, from a history that can’t be edited.',
     },
 ];
 
@@ -61,29 +61,38 @@ export default function Welcome() {
                             Point every miner at the right pool.
                         </h1>
                         <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-                            Rigwarden keeps your machines’ pool settings in one
-                            place. Every change is checked, rate-limited, and
-                            written to a history that can’t be edited, behind a
-                            sign-in you can lock with two-factor authentication.
+                            Whoever controls a miner’s pool address collects its
+                            earnings. Rigwarden keeps every pool setting in one
+                            place and puts a name, a time and an IP address on
+                            every change.
                         </p>
                     </section>
 
                     <Hashboard />
                 </main>
 
-                <section className="border-t">
-                    <dl className="mx-auto grid w-full max-w-6xl gap-x-10 gap-y-8 px-4 py-12 sm:grid-cols-3 sm:px-6">
-                        {facts.map((fact) => (
-                            <div key={fact.term}>
-                                <dt className="font-display text-lg font-semibold">
-                                    {fact.term}
-                                </dt>
-                                <dd className="mt-2 leading-relaxed text-muted-foreground">
-                                    {fact.detail}
-                                </dd>
-                            </div>
-                        ))}
-                    </dl>
+                <section aria-labelledby="why-rigwarden" className="border-t">
+                    <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
+                        <h2
+                            id="why-rigwarden"
+                            className="max-w-2xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
+                        >
+                            One edited address can send a miner’s earnings to
+                            someone else.
+                        </h2>
+                        <dl className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-3">
+                            {benefits.map((benefit) => (
+                                <div key={benefit.term}>
+                                    <dt className="font-display text-lg font-semibold">
+                                        {benefit.term}
+                                    </dt>
+                                    <dd className="mt-2 leading-relaxed text-muted-foreground">
+                                        {benefit.detail}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </div>
                 </section>
             </div>
         </>
