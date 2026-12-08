@@ -1,8 +1,10 @@
 import type { SVGAttributes } from 'react';
 
 /**
- * The Rigwarden mark: an ASIC chip seen from above, with pins on every side
- * and its die exposed. Inherits `currentColor` so it themes like text.
+ * The Rigwarden mark: a hash sign drawn as copper circuit traces, each trace
+ * ending in a solder pad. Mining is hashing, and the traces tie it to the
+ * hashboard. Inherits `currentColor` so it themes like text. Keep
+ * public/favicon.svg in step with it.
  */
 export default function AppLogoIcon(props: SVGAttributes<SVGElement>) {
     return (
@@ -13,10 +15,21 @@ export default function AppLogoIcon(props: SVGAttributes<SVGElement>) {
             aria-hidden="true"
         >
             <path
-                fillRule="evenodd"
-                d="M10 7h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3Zm2.5 5.5v7h7v-7Zm2.25 2.25h2.5v2.5h-2.5Z"
+                d="M5 12h22M5 20h22M14 5l-4 22M22 5l-4 22"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
             />
-            <path d="M11 2h2v4h-2Zm4 0h2v4h-2Zm4 0h2v4h-2ZM11 26h2v4h-2Zm4 0h2v4h-2Zm4 0h2v4h-2ZM2 11h4v2H2Zm0 4h4v2H2Zm0 4h4v2H2Zm24-8h4v2h-4Zm0 4h4v2h-4Zm0 4h4v2h-4Z" />
+            <g fill="currentColor">
+                <circle cx="5" cy="12" r="2.4" />
+                <circle cx="27" cy="12" r="2.4" />
+                <circle cx="5" cy="20" r="2.4" />
+                <circle cx="27" cy="20" r="2.4" />
+                <circle cx="14" cy="5" r="2.4" />
+                <circle cx="22" cy="5" r="2.4" />
+                <circle cx="10" cy="27" r="2.4" />
+                <circle cx="18" cy="27" r="2.4" />
+            </g>
         </svg>
     );
 }

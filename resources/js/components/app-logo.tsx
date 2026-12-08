@@ -8,7 +8,7 @@ export default function AppLogo() {
     return (
         <>
             <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-board text-copper">
-                <AppLogoIcon className="size-5 fill-current" />
+                <AppLogoIcon className="size-5" />
             </div>
             <div className="ml-1 grid flex-1 text-left">
                 <span className="truncate font-display text-base leading-tight font-semibold tracking-wide">

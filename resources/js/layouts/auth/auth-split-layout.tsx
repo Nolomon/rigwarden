@@ -36,7 +36,7 @@ export default function AuthSplitLayout({
                         aria-label={`${name} home`}
                     >
                         <span className="flex size-10 items-center justify-center rounded-md bg-board text-copper">
-                            <AppLogoIcon className="size-6 fill-current" />
+                            <AppLogoIcon className="size-6" />
                         </span>
                     </Link>
                     <div className="flex flex-col gap-2">
