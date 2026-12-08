@@ -39,16 +39,9 @@ export default function Welcome() {
                                 <Link href={dashboard()}>Open dashboard</Link>
                             </Button>
                         ) : (
-                            <>
-                                <Button variant="ghost" asChild>
-                                    <Link href={login()}>Log in</Link>
-                                </Button>
-                                <Button asChild className="max-sm:hidden">
-                                    <Link href={register()}>
-                                        Create account
-                                    </Link>
-                                </Button>
-                            </>
+                            <Button variant="outline" asChild>
+                                <Link href={login()}>Log in</Link>
+                            </Button>
                         )}
                     </nav>
                 </header>
@@ -64,26 +57,11 @@ export default function Welcome() {
                             written to a history that can’t be edited, behind a
                             sign-in you can lock with two-factor authentication.
                         </p>
-                        <div className="mt-8 flex flex-wrap gap-3">
-                            {auth.user ? (
-                                <Button size="lg" asChild>
-                                    <Link href={dashboard()}>
-                                        Open dashboard
-                                    </Link>
-                                </Button>
-                            ) : (
-                                <>
-                                    <Button size="lg" asChild>
-                                        <Link href={register()}>
-                                            Create account
-                                        </Link>
-                                    </Button>
-                                    <Button size="lg" variant="outline" asChild>
-                                        <Link href={login()}>Log in</Link>
-                                    </Button>
-                                </>
-                            )}
-                        </div>
+                        {auth.user ? null : (
+                            <Button size="lg" className="mt-8" asChild>
+                                <Link href={register()}>Create account</Link>
+                            </Button>
+                        )}
                     </section>
 
                     <Hashboard />
