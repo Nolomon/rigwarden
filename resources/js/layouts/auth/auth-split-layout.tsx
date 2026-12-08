@@ -19,7 +19,7 @@ export default function AuthSplitLayout({
                     href={home()}
                     className="relative z-10 flex w-fit items-center gap-1 rounded-md focus-visible:ring-2 focus-visible:ring-copper focus-visible:outline-none"
                 >
-                    <AppLogo />
+                    <AppLogo size="lg" />
                 </Link>
                 <Hashboard className="ring-0" />
                 <p className="max-w-sm font-display text-xl leading-snug font-medium text-balance">

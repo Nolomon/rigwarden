@@ -129,7 +129,7 @@
     --chart-3: #4e665b;
     --chart-4: #b88a17;
     --chart-5: #c8382d;
-    --radius: 0.5rem;
+    --radius: 0.75rem;
     --sidebar: #e9f0eb;
     --sidebar-foreground: #0f2820;
     --sidebar-primary: #0b2a20;
@@ -147,8 +147,9 @@
     --card-foreground: #e9efe8;
     --popover: #0f281f;
     --popover-foreground: #e9efe8;
-    --primary: #e0924f;
-    --primary-foreground: #1a0e05;
+    /* Deeper than the copper accent so a white label passes WCAG AA (4.67:1). */
+    --primary: #b35d1d;
+    --primary-foreground: #ffffff;
     --secondary: #173a2e;
     --secondary-foreground: #e9efe8;
     --muted: #143327;
@@ -168,8 +169,8 @@
     --chart-5: #e5584c;
     --sidebar: #0c241c;
     --sidebar-foreground: #e9efe8;
-    --sidebar-primary: #e0924f;
-    --sidebar-primary-foreground: #1a0e05;
+    --sidebar-primary: #b35d1d;
+    --sidebar-primary-foreground: #ffffff;
     --sidebar-accent: #173a2e;
     --sidebar-accent-foreground: #e9efe8;
     --sidebar-border: #1d4234;

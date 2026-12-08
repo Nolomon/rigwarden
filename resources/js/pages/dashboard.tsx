@@ -25,7 +25,7 @@ export default function Dashboard() {
                 ) : (
                     <section className="flex flex-col gap-4 rounded-lg border border-primary/40 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex gap-3">
-                            <ShieldAlert className="mt-0.5 size-5 shrink-0 text-primary" />
+                            <ShieldAlert className="mt-0.5 size-5 shrink-0 text-primary dark:text-copper" />
                             <div>
                                 <h2 className="font-semibold">
                                     Turn on two-factor authentication
