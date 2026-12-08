@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types, static analysis, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      # The build also generates the Wayfinder route helpers that TypeScript checks.
+      - name: Build assets
+        run: npm run build
+
+      - name: Frontend lint and format
+        run: npm run check
+
+      - name: TypeScript
+        run: npm run types:check
+
+      - name: Pint
+        run: composer lint:check
+
+      - name: Larastan
+        run: composer types:check
+
+  tests:
+    name: Tests (${{ matrix.database }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, pgsql]
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: rigwarden
+          POSTGRES_PASSWORD: rigwarden
+          POSTGRES_DB: rigwarden_testing
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rigwarden"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          node: 'false'
+
+      - name: Run tests on SQLite
+        if: matrix.database == 'sqlite'
+        run: php artisan test --compact
+
+      - name: Run tests on PostgreSQL
+        if: matrix.database == 'pgsql'
+        env:
+          DB_CONNECTION: pgsql
+          DB_URL: ''
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: rigwarden_testing
+          DB_USERNAME: rigwarden
+          DB_PASSWORD: rigwarden
+        run: php artisan test --compact
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Audit Composer and npm packages
+        run: composer audit:check
