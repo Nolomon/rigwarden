@@ -39,9 +39,18 @@ export default function Welcome() {
                                 <Link href={dashboard()}>Open dashboard</Link>
                             </Button>
                         ) : (
-                            <Button variant="outline" asChild>
-                                <Link href={login()}>Log in</Link>
-                            </Button>
+                            <>
+                                <Button
+                                    variant="ghost"
+                                    className="max-sm:px-3"
+                                    asChild
+                                >
+                                    <Link href={login()}>Log in</Link>
+                                </Button>
+                                <Button className="max-sm:px-3" asChild>
+                                    <Link href={register()}>Sign up</Link>
+                                </Button>
+                            </>
                         )}
                     </nav>
                 </header>
@@ -57,11 +66,6 @@ export default function Welcome() {
                             written to a history that can’t be edited, behind a
                             sign-in you can lock with two-factor authentication.
                         </p>
-                        {auth.user ? null : (
-                            <Button size="lg" className="mt-8" asChild>
-                                <Link href={register()}>Create account</Link>
-                            </Button>
-                        )}
                     </section>
 
                     <Hashboard />
