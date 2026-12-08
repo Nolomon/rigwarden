@@ -8,8 +8,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Rigwarden theme: an ASIC hashboard. Solder-mask green surfaces, copper
- * accents, silkscreen-white text. Display type is Space Grotesk (the
+ * Rigwarden theme: graphite surfaces with one copper accent, kept for the
+ * logo, primary actions and the hashboard illustration. Display type is Space Grotesk (the
  * geometric grotesk crypto products lean on), body is Geist for readability
  * at small sizes, and Geist Mono is reserved for real machine values: IP
  * addresses, pool URLs, worker names.
@@ -70,13 +70,13 @@
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
 
-    /* The hashboard stays dark green in both modes, like the real board. */
-    --color-board: #0b2a20;
-    --color-board-raised: #12392c;
-    --color-board-line: #23523f;
+    /* The hashboard and logo tile stay dark graphite in both modes. */
+    --color-board: #111113;
+    --color-board-raised: #1a1a1e;
+    --color-board-line: #2a2a30;
     --color-copper: #e0924f;
-    --color-silk: #e9efe8;
-    --color-tin: #9db5aa;
+    --color-silk: #fafafa;
+    --color-tin: #a1a1aa;
 
     /* One pulse per chip every 4s; the per-chip delay turns it into a wave. */
     --animate-chip-pulse: chip-pulse 4s ease-in-out infinite;
@@ -104,76 +104,76 @@
 }
 
 :root {
-    --background: #f3f6f2;
-    --foreground: #0f2820;
+    --background: #fafafa;
+    --foreground: #09090b;
     --card: #ffffff;
-    --card-foreground: #0f2820;
+    --card-foreground: #09090b;
     --popover: #ffffff;
-    --popover-foreground: #0f2820;
+    --popover-foreground: #09090b;
     --primary: #a9561a;
     --primary-foreground: #ffffff;
-    --secondary: #e3ebe5;
-    --secondary-foreground: #0f2820;
-    --muted: #e8efea;
-    --muted-foreground: #4e665b;
-    --accent: #dce7e0;
-    --accent-foreground: #0f2820;
+    --secondary: #f4f4f5;
+    --secondary-foreground: #18181b;
+    --muted: #f4f4f5;
+    --muted-foreground: #52525b;
+    --accent: #f0f0f2;
+    --accent-foreground: #18181b;
     --destructive: #c8382d;
     --destructive-foreground: #c8382d;
     --success: #1f7a4a;
-    --border: #cfdbd3;
-    --input: #c3d2c8;
+    --border: #e4e4e7;
+    --input: #d4d4d8;
     --ring: #a9561a;
     --chart-1: #a9561a;
     --chart-2: #1f7a4a;
-    --chart-3: #4e665b;
+    --chart-3: #52525b;
     --chart-4: #b88a17;
     --chart-5: #c8382d;
     --radius: 0.75rem;
-    --sidebar: #e9f0eb;
-    --sidebar-foreground: #0f2820;
-    --sidebar-primary: #0b2a20;
-    --sidebar-primary-foreground: #e9efe8;
-    --sidebar-accent: #dce7e0;
-    --sidebar-accent-foreground: #0f2820;
-    --sidebar-border: #cfdbd3;
+    --sidebar: #f4f4f5;
+    --sidebar-foreground: #09090b;
+    --sidebar-primary: #18181b;
+    --sidebar-primary-foreground: #fafafa;
+    --sidebar-accent: #e8e8eb;
+    --sidebar-accent-foreground: #09090b;
+    --sidebar-border: #e4e4e7;
     --sidebar-ring: #a9561a;
 }
 
 .dark {
-    --background: #0a1f18;
-    --foreground: #e9efe8;
-    --card: #0f281f;
-    --card-foreground: #e9efe8;
-    --popover: #0f281f;
-    --popover-foreground: #e9efe8;
+    --background: #09090b;
+    --foreground: #fafafa;
+    --card: #111113;
+    --card-foreground: #fafafa;
+    --popover: #111113;
+    --popover-foreground: #fafafa;
     /* Deeper than the copper accent so a white label passes WCAG AA (4.67:1). */
     --primary: #b35d1d;
     --primary-foreground: #ffffff;
-    --secondary: #173a2e;
-    --secondary-foreground: #e9efe8;
-    --muted: #143327;
-    --muted-foreground: #9db5aa;
-    --accent: #1b4334;
-    --accent-foreground: #e9efe8;
+    --secondary: #1c1c20;
+    --secondary-foreground: #fafafa;
+    --muted: #18181b;
+    --muted-foreground: #a1a1aa;
+    --accent: #1f1f23;
+    --accent-foreground: #fafafa;
     --destructive: #e5584c;
     --destructive-foreground: #f08a80;
     --success: #5bc98a;
-    --border: #21493a;
-    --input: #2a5544;
+    --border: #27272a;
+    --input: #2e2e33;
     --ring: #e0924f;
     --chart-1: #e0924f;
     --chart-2: #5bc98a;
-    --chart-3: #9db5aa;
+    --chart-3: #a1a1aa;
     --chart-4: #e8c15a;
     --chart-5: #e5584c;
-    --sidebar: #0c241c;
-    --sidebar-foreground: #e9efe8;
+    --sidebar: #0e0e10;
+    --sidebar-foreground: #fafafa;
     --sidebar-primary: #b35d1d;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #173a2e;
-    --sidebar-accent-foreground: #e9efe8;
-    --sidebar-border: #1d4234;
+    --sidebar-accent: #1c1c20;
+    --sidebar-accent-foreground: #fafafa;
+    --sidebar-border: #1f1f23;
     --sidebar-ring: #e0924f;
 }
 
@@ -184,6 +184,17 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* Stop browser autofill from painting its own yellow or olive fill. */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus {
+        -webkit-text-fill-color: var(--foreground);
+        caret-color: var(--foreground);
+        transition:
+            background-color 600000s 0s,
+            color 600000s 0s;
     }
 
     h1,

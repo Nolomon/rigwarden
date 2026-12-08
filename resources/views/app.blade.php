@@ -22,16 +22,16 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: #f3f6f2;
+                background-color: #fafafa;
             }
 
             html.dark {
-                background-color: #0a1f18;
+                background-color: #09090b;
             }
         </style>
 
         <meta name="application-name" content="{{ config('app.name') }}">
-        <meta name="theme-color" content="#0b2a20">
+        <meta name="theme-color" content="#09090b">
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
