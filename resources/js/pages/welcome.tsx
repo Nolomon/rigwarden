@@ -25,7 +25,7 @@ export default function Welcome() {
     return (
         <>
             <Head title="Pool control for your mining fleet" />
-            <div className="flex min-h-dvh flex-col bg-background text-foreground">
+            <div className="flex min-h-dvh flex-col text-foreground">
                 <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
                     <Link
                         href={home()}

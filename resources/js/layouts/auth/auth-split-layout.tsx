@@ -14,7 +14,7 @@ export default function AuthSplitLayout({
 
     return (
         <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-            <aside className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-board p-10 text-silk lg:flex">
+            <aside className="relative hidden flex-col justify-between gap-10 overflow-hidden border-r border-(--glass-border) p-10 lg:flex">
                 <Link
                     href={home()}
                     className="relative z-10 flex w-fit items-center gap-1 rounded-md focus-visible:ring-2 focus-visible:ring-copper focus-visible:outline-none"
@@ -35,7 +35,7 @@ export default function AuthSplitLayout({
                         className="flex items-center gap-2 self-start lg:hidden"
                         aria-label={`${name} home`}
                     >
-                        <span className="flex size-10 items-center justify-center rounded-md bg-board text-copper">
+                        <span className="flex size-10 items-center justify-center rounded-xl tile-copper">
                             <AppLogoIcon className="size-6" />
                         </span>
                     </Link>

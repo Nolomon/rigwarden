@@ -20,10 +20,10 @@ export default function AppLogo({
         <>
             <div
                 className={cn(
-                    'flex aspect-square items-center justify-center bg-board text-copper',
+                    'flex aspect-square items-center justify-center tile-copper',
                     large
-                        ? 'size-8 rounded-md sm:size-12 sm:rounded-xl'
-                        : 'size-8 rounded-md',
+                        ? 'size-8 rounded-lg sm:size-12 sm:rounded-2xl'
+                        : 'size-8 rounded-lg',
                 )}
             >
                 <AppLogoIcon
