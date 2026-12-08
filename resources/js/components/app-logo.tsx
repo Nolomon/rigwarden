@@ -22,24 +22,24 @@ export default function AppLogo({
                 className={cn(
                     'flex aspect-square items-center justify-center bg-board text-copper',
                     large
-                        ? 'size-8 rounded-md sm:size-10 sm:rounded-lg'
+                        ? 'size-8 rounded-md sm:size-12 sm:rounded-xl'
                         : 'size-8 rounded-md',
                 )}
             >
                 <AppLogoIcon
-                    className={large ? 'size-5 sm:size-7' : 'size-5'}
+                    className={large ? 'size-5 sm:size-8' : 'size-5'}
                 />
             </div>
             <div
                 className={cn(
                     'grid flex-1 text-left',
-                    large ? 'ml-1 sm:ml-2' : 'ml-1',
+                    large ? 'ml-1 sm:ml-3' : 'ml-1',
                 )}
             >
                 <span
                     className={cn(
                         'truncate font-display leading-tight font-semibold tracking-wide',
-                        large ? 'text-base sm:text-xl' : 'text-base',
+                        large ? 'text-base sm:text-2xl' : 'text-base',
                     )}
                 >
                     {name}

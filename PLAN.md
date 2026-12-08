@@ -17,7 +17,7 @@ Don't change these without asking.
 - **Avatars:** accepted only if the bytes decode as JPEG, PNG, or WebP within size and dimension limits, then re-encoded to a 512×512 WebP with a random name on the private disk and served by a controller with `nosniff`. The original bytes are never stored, so a disguised PHP file or polyglot can't survive, and nothing under the upload path is ever executable.
 - **Databases:** SQLite for local setup and the default test run; PostgreSQL in production and in a CI job.
 - **Deployment:** a single Ubuntu LTS server: nginx (only `index.php` reaches PHP-FPM), PHP 8.6-FPM, PostgreSQL, Let's Encrypt, UFW. Backups are pushed encrypted with a public key to object storage with object lock, by a user the web server can't impersonate.
-- **Design:** dark-first "control room" look: graphite surfaces, one copper accent (logo, primary actions, the hashboard illustration), monospaced values for IPs and pool URLs, and clear status and audit visuals. Light mode is supported.
+- **Design:** dark-first "control room" look: warm graphite surfaces with ivory and taupe text, one copper accent (logo, primary actions, the hashboard illustration), monospaced values for IPs and pool URLs, and clear status and audit visuals. Light mode is supported.
 
 ## How to use the checklists
 
