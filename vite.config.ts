@@ -12,9 +12,11 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
+                // Downloaded at build time and served from /build, so the
+                // CSP needs no third-party font origin.
+                bunny('Barlow', { weights: [400, 500, 600] }),
+                bunny('Chakra Petch', { weights: [500, 600] }),
+                bunny('JetBrains Mono', { weights: [400, 500] }),
             ],
         }),
         inertia(),
