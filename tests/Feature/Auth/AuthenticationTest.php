@@ -89,4 +89,26 @@ class AuthenticationTest extends TestCase
 
         $response->assertTooManyRequests();
     }
+
+    public function test_passkey_sign_in_is_rate_limited_per_ip_whatever_credential_is_sent()
+    {
+        foreach (range(1, 10) as $attempt) {
+            $this->postJson(route('passkey.login'), ['credential' => ['id' => "made-up-{$attempt}"]]);
+        }
+
+        $response = $this->postJson(route('passkey.login'), ['credential' => ['id' => 'made-up-11']]);
+
+        $response->assertTooManyRequests();
+    }
+
+    public function test_an_email_sent_as_a_list_is_rejected_as_invalid()
+    {
+        $response = $this->post(route('login.store'), [
+            'email' => ['someone@example.com'],
+            'password' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
 }
