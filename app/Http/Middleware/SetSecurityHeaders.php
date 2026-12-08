@@ -4,15 +4,18 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as IlluminateResponse;
 use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
  * Adds browser security headers to every response.
  *
  * The CSP allows scripts only from this origin or with the per-request nonce
  * that Vite and the inline theme script use. A response that already sets
- * its own policy (such as a served upload) keeps it.
+ * its own policy (such as a served upload) keeps it, and Laravel's own debug
+ * pages get none, since they rely on inline scripts and CDN assets.
  */
 class SetSecurityHeaders
 {
@@ -26,7 +29,7 @@ class SetSecurityHeaders
         $response = $next($request);
         $headers = $response->headers;
 
-        if (! $headers->has('Content-Security-Policy')) {
+        if (! $headers->has('Content-Security-Policy') && ! $this->isLaravelDebugPage($request, $response)) {
             $headers->set('Content-Security-Policy', $this->contentSecurityPolicy((string) Vite::cspNonce()));
         }
 
@@ -41,6 +44,23 @@ class SetSecurityHeaders
         }
 
         return $response;
+    }
+
+    /**
+     * The exception page and the /up health page, which only look like this in
+     * debug mode. HTTP errors (404, 503 and so on) use plain error views and
+     * keep the policy, as does everything in production.
+     */
+    private function isLaravelDebugPage(Request $request, Response $response): bool
+    {
+        if (! config()->boolean('app.debug')) {
+            return false;
+        }
+
+        return $request->is('up')
+            || ($response instanceof IlluminateResponse
+                && $response->exception !== null
+                && ! $response->exception instanceof HttpExceptionInterface);
     }
 
     private function contentSecurityPolicy(string $nonce): string
