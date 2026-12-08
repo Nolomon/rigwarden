@@ -6,16 +6,16 @@ import { dashboard, home, login, register } from '@/routes';
 
 const facts = [
     {
-        term: 'Your miners only',
-        detail: 'Every miner belongs to one account. Other people’s machines never show up, and their addresses answer “not found”.',
+        term: 'Only you control your miners',
+        detail: 'Each miner belongs to one account. Nobody else can see it or point it at another pool.',
     },
     {
-        term: 'Pool URLs that work',
-        detail: 'Only stratum+tcp:// and stratum+ssl:// addresses with a host and port are accepted, so a typo can’t send hashrate nowhere.',
+        term: 'Mistakes caught before they cost you',
+        detail: 'A pool address is checked before it’s saved, so a typo never leaves a miner idle.',
     },
     {
-        term: 'A history you can trust',
-        detail: 'Each change records who made it, when, from which IP address, and the old and new pool. Nobody can edit it afterward.',
+        term: 'Every change on record',
+        detail: 'See who changed a pool, when, from where, and what it was before. The history can’t be edited.',
     },
 ];
 
@@ -31,7 +31,7 @@ export default function Welcome() {
                         href={home()}
                         className="flex items-center gap-1 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
-                        <AppLogo />
+                        <AppLogo size="lg" />
                     </Link>
                     <nav className="flex items-center gap-2">
                         {auth.user ? (
