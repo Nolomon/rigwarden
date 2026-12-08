@@ -86,15 +86,17 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate($request->string(Fortify::username())->lower().'|'.$request->ip());
+            // A non-string email (such as email[]=) is left for validation to reject.
+            $username = $request->input(Fortify::username());
+            $throttleKey = Str::transliterate(Str::lower(is_string($username) ? $username : '').'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
         });
 
+        // Passkey sign-in has no username, and the credential id comes from the
+        // client, so only the IP address can't be changed at will.
         RateLimiter::for('passkeys', function (Request $request) {
-            return Limit::perMinute(10)->by(
-                ($request->string('credential.id')->toString() ?: $request->session()->getId()).'|'.$request->ip(),
-            );
+            return Limit::perMinute(10)->by($request->ip());
         });
     }
 }
