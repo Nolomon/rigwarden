@@ -7,11 +7,19 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Rigwarden theme: an ASIC hashboard. Solder-mask green surfaces, copper
+ * accents, silkscreen-white text. Display type is Chakra Petch (square,
+ * technical, like board silkscreen), body is Barlow, and JetBrains Mono is
+ * reserved for real machine values: IP addresses, pool URLs, worker names.
+ */
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Barlow', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Chakra Petch', 'Barlow', ui-sans-serif, sans-serif;
+    --font-mono:
+        'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -41,6 +49,8 @@
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
 
+    --color-success: var(--success);
+
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
@@ -59,77 +69,110 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    /* The hashboard stays dark green in both modes, like the real board. */
+    --color-board: #0b2a20;
+    --color-board-raised: #12392c;
+    --color-board-line: #23523f;
+    --color-copper: #e0924f;
+    --color-silk: #e9efe8;
+    --color-tin: #9db5aa;
+
+    --animate-chip-wake: chip-wake 2.4s ease-out both;
+
+    @keyframes chip-wake {
+        0%,
+        40% {
+            background-color: var(--color-board-raised);
+            box-shadow: none;
+        }
+        55% {
+            background-color: color-mix(
+                in oklab,
+                var(--color-copper) 55%,
+                var(--color-board-raised)
+            );
+            box-shadow: 0 0 18px
+                color-mix(in oklab, var(--color-copper) 45%, transparent);
+        }
+        100% {
+            background-color: var(--color-board-raised);
+            box-shadow: none;
+        }
+    }
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --background: #f3f6f2;
+    --foreground: #0f2820;
+    --card: #ffffff;
+    --card-foreground: #0f2820;
+    --popover: #ffffff;
+    --popover-foreground: #0f2820;
+    --primary: #a9561a;
+    --primary-foreground: #ffffff;
+    --secondary: #e3ebe5;
+    --secondary-foreground: #0f2820;
+    --muted: #e8efea;
+    --muted-foreground: #4e665b;
+    --accent: #dce7e0;
+    --accent-foreground: #0f2820;
+    --destructive: #c8382d;
+    --destructive-foreground: #c8382d;
+    --success: #1f7a4a;
+    --border: #cfdbd3;
+    --input: #c3d2c8;
+    --ring: #a9561a;
+    --chart-1: #a9561a;
+    --chart-2: #1f7a4a;
+    --chart-3: #4e665b;
+    --chart-4: #b88a17;
+    --chart-5: #c8382d;
+    --radius: 0.5rem;
+    --sidebar: #e9f0eb;
+    --sidebar-foreground: #0f2820;
+    --sidebar-primary: #0b2a20;
+    --sidebar-primary-foreground: #e9efe8;
+    --sidebar-accent: #dce7e0;
+    --sidebar-accent-foreground: #0f2820;
+    --sidebar-border: #cfdbd3;
+    --sidebar-ring: #a9561a;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: #0a1f18;
+    --foreground: #e9efe8;
+    --card: #0f281f;
+    --card-foreground: #e9efe8;
+    --popover: #0f281f;
+    --popover-foreground: #e9efe8;
+    --primary: #e0924f;
+    --primary-foreground: #1a0e05;
+    --secondary: #173a2e;
+    --secondary-foreground: #e9efe8;
+    --muted: #143327;
+    --muted-foreground: #9db5aa;
+    --accent: #1b4334;
+    --accent-foreground: #e9efe8;
+    --destructive: #e5584c;
+    --destructive-foreground: #f08a80;
+    --success: #5bc98a;
+    --border: #21493a;
+    --input: #2a5544;
+    --ring: #e0924f;
+    --chart-1: #e0924f;
+    --chart-2: #5bc98a;
+    --chart-3: #9db5aa;
+    --chart-4: #e8c15a;
+    --chart-5: #e5584c;
+    --sidebar: #0c241c;
+    --sidebar-foreground: #e9efe8;
+    --sidebar-primary: #e0924f;
+    --sidebar-primary-foreground: #1a0e05;
+    --sidebar-accent: #173a2e;
+    --sidebar-accent-foreground: #e9efe8;
+    --sidebar-border: #1d4234;
+    --sidebar-ring: #e0924f;
 }
 
 @layer base {
@@ -139,5 +182,41 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    h1,
+    h2,
+    h3 {
+        @apply font-display;
+    }
+}
+
+@layer utilities {
+    /* Copper traces running between chips on the hashboard panels. */
+    .bg-traces {
+        background-color: var(--color-board);
+        background-image:
+            linear-gradient(
+                90deg,
+                transparent 47%,
+                color-mix(in oklab, var(--color-copper) 22%, transparent) 47%,
+                color-mix(in oklab, var(--color-copper) 22%, transparent) 53%,
+                transparent 53%
+            ),
+            linear-gradient(
+                transparent 47%,
+                color-mix(in oklab, var(--color-copper) 14%, transparent) 47%,
+                color-mix(in oklab, var(--color-copper) 14%, transparent) 53%,
+                transparent 53%
+            );
+        background-size:
+            72px 100%,
+            100% 72px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-chip-wake {
+        animation: none;
     }
 }

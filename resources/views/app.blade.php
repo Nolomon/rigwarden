@@ -22,14 +22,16 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: oklch(1 0 0);
+                background-color: #f3f6f2;
             }
 
             html.dark {
-                background-color: oklch(0.145 0 0);
+                background-color: #0a1f18;
             }
         </style>
 
+        <meta name="application-name" content="{{ config('app.name') }}">
+        <meta name="theme-color" content="#0b2a20">
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -39,7 +41,7 @@
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ config('app.name', 'Rigwarden') }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
