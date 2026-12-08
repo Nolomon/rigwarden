@@ -68,3 +68,22 @@ test('session cookies are secure in production', function () {
 
     expect($config['secure'])->toBeTrue();
 });
+
+test('session cookies are secure when APP_ENV is unset, which the app treats as production', function () {
+    $original = [$_SERVER['APP_ENV'] ?? null, $_ENV['APP_ENV'] ?? null, getenv('APP_ENV')];
+    unset($_SERVER['APP_ENV'], $_ENV['APP_ENV']);
+    putenv('APP_ENV');
+
+    try {
+        $app = require config_path('app.php');
+        $session = require config_path('session.php');
+    } finally {
+        [$_SERVER['APP_ENV'], $_ENV['APP_ENV']] = $original;
+        if ($original[2] !== false) {
+            putenv("APP_ENV={$original[2]}");
+        }
+    }
+
+    expect($app['env'])->toBe('production')
+        ->and($session['secure'])->toBeTrue();
+});
