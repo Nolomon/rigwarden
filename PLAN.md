@@ -39,7 +39,7 @@ Don't change these without asking.
 
 ### Needs Nour
 
-- [ ] Look at the design and say if it fits.
+- [x] Look at the design and say if it fits.
 
 ## Phase 2: Miners, pool changes, and avatars
 
