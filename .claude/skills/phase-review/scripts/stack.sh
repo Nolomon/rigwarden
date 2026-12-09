@@ -96,6 +96,7 @@ covered=1
 fingerprints=""
 reviewed_count=0
 first_unreviewed=""
+last_reviewed=""
 while IFS= read -r branch; do
   git merge-base --is-ancestor "$parent" "$branch" ||
     fail "$branch does not contain the tip of $parent; restack it first"
@@ -114,6 +115,7 @@ while IFS= read -r branch; do
   if [ -n "$covered" ] && [ -f "$reviewed_file" ] && grep -qxF "$id" "$reviewed_file"; then
     echo "  reviewed: yes, by an earlier complete review"
     reviewed_count=$((reviewed_count + 1))
+    last_reviewed="$branch"
   else
     covered=""
     [ -n "$first_unreviewed" ] || first_unreviewed="$branch"
@@ -139,6 +141,7 @@ elif [ "$reviewed_count" -eq 0 ]; then
   echo "earlier reviews: none, so review every layer"
 else
   echo "earlier reviews: the $reviewed_count lowest layers; review from $first_unreviewed"
+  echo "follow-up range: $last_reviewed...$top"
 fi
 
 if [ -n "$record" ]; then

@@ -92,7 +92,8 @@ test('the phase stack script reviews only the layers above an earlier complete r
         expect($output)->toMatch('/- phase1\/01-first\n(?:.*\n)*?  reviewed: yes/')
             ->toMatch('/- phase1\/03-review-fixes\n(?:.*\n)*?  reviewed: yes/')
             ->toMatch('/- phase1\/04-follow-up\n(?:.*\n)*?  reviewed: no/')
-            ->toContain('earlier reviews: the 3 lowest layers; review from phase1/04-follow-up');
+            ->toContain('earlier reviews: the 3 lowest layers; review from phase1/04-follow-up')
+            ->toContain('follow-up range: phase1/03-review-fixes...phase1/04-follow-up');
 
         // A rebase that changes no code keeps the earlier review.
         scratchGit($work, 'switch', '--quiet', 'main');
@@ -128,7 +129,8 @@ test('the phase stack script reviews everything above a layer that changed', fun
 
         // The second layer's own diff is unchanged, but the code under it isn't.
         expect($output)->not->toContain('reviewed: yes')
-            ->toContain('earlier reviews: none, so review every layer');
+            ->toContain('earlier reviews: none, so review every layer')
+            ->not->toContain('follow-up range');
     } finally {
         (new Filesystem)->deleteDirectory($root);
     }
