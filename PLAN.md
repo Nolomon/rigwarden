@@ -64,9 +64,9 @@ Don't change these without asking, and record each change in the **Decision log*
 ### Done when
 
 - [x] Part 2: every problem in the given code is listed with its effect, and the fixed version matches the app's real controllers.
-- [ ] Part 3: the README explains setup, 2FA, and how to deploy on a fresh Ubuntu server (web server, PHP, SSL, firewall) with backups the web server can't read or delete, and `deploy/` holds the matching config.
-- [ ] nginx answers plain HTTP with a 301 redirect to HTTPS (nothing else is served over HTTP), and the README shows how to check it.
-- [ ] Avatar uploads up to the app's 2 MB limit reach Laravel: PHP's `upload_max_filesize` is above 2 MB, `post_max_size` is above that, and nginx's `client_max_body_size` is at least `post_max_size`. The server has PHP's `gd` (with WebP) and `exif` extensions. A file over 2 MB gets a message that names the limit before it's uploaded, so nginx's own error page never shows.
+- [x] Part 3: the README explains setup, 2FA, and how to deploy on a fresh Ubuntu server (web server, PHP, SSL, firewall) with backups the web server can't read or delete, and `deploy/` holds the matching config.
+- [x] nginx answers plain HTTP with a 301 redirect to HTTPS (nothing else is served over HTTP), and the README shows how to check it.
+- [x] Avatar uploads up to the app's 2 MB limit reach Laravel: PHP's `upload_max_filesize` is above 2 MB, `post_max_size` is above that, and nginx's `client_max_body_size` is at least `post_max_size`. The server has PHP's `gd` (with WebP) and `exif` extensions. A file over 2 MB gets a message that names the limit before it's uploaded, so nginx's own error page never shows.
 - [x] A PNG with an embedded sRGB color profile, as Photoshop exports, uploads as an avatar, and a feature test uploads such a file. If PHP's image decoder only warns about the profile, the app keeps the image instead of rejecting it.
 - [ ] Part 4: the README names the AI tools used and gives at least one real example where the AI was wrong and how it was caught, taken from this build.
 - [ ] The repo has been checked for secrets and private data and is ready to go public.
