@@ -12,7 +12,14 @@ case "$file" in
 esac
 [ -f "$file" ] || exit 0
 
-cd "${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}"
+root="$(cd "${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}" && pwd -P)"
+# Only this project's files: leave PHP edited anywhere else alone.
+case "$(cd "$(dirname "$file")" && pwd -P)/" in
+  "$root"/*) ;;
+  *) exit 0 ;;
+esac
+
+cd "$root"
 [ -x vendor/bin/pint ] || exit 0
 vendor/bin/pint --quiet --config .claude/hooks/pint-on-edit.json "$file" || {
   echo "Pint could not format $file" >&2

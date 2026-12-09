@@ -66,13 +66,15 @@ const session = String(input.session_id ?? 'unknown').replace(/[^A-Za-z0-9-]/g, 
 const attemptsFile = `phase-${phase}.attempts-${session}`;
 const [seen, count] = read(attemptsFile).split(' ');
 const attempt = seen === commit ? Number(count) + 1 : 1;
+mkdirSync(reviews, { recursive: true });
+writeFileSync(join(reviews, attemptsFile), `${commit} ${attempt}`);
+// Say once that it's giving up, then stay quiet for this commit.
+if (attempt > MAX_ATTEMPTS + 1) allowStop();
 if (attempt > MAX_ATTEMPTS) {
   say({
     systemMessage: `The Phase ${phase} review hasn't started or finished after ${MAX_ATTEMPTS} attempts. See .reviews/phase-${phase}.md, if it exists. To continue, ask Claude to run the phase-review skill for Phase ${phase}.`,
   });
 }
-mkdirSync(reviews, { recursive: true });
-writeFileSync(join(reviews, attemptsFile), `${commit} ${attempt}`);
 
 const onlyIfBuilt = `If this conversation didn't build Phase ${phase}, don't do this; just stop.`;
 
