@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import Heading from '@/components/heading';
+import RecoveryCodesDialog from '@/components/recovery-codes-dialog';
 import TwoFactorRecoveryCodes from '@/components/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,8 @@ export type Props = {
     canManageTwoFactor?: boolean;
     requiresConfirmation?: boolean;
     twoFactorEnabled?: boolean;
+    recoveryCodesLeft?: number;
+    newRecoveryCodes?: string[] | null;
 };
 
 export default function ManageTwoFactor(props: Props) {
@@ -25,8 +28,6 @@ export default function ManageTwoFactor(props: Props) {
         clearSetupData,
         clearTwoFactorAuthData,
         fetchSetupData,
-        recoveryCodesList,
-        fetchRecoveryCodes,
         errors,
     } = useTwoFactorAuth();
     const [showSetupModal, setShowSetupModal] = useState<boolean>(false);
@@ -74,9 +75,7 @@ export default function ManageTwoFactor(props: Props) {
                     </div>
 
                     <TwoFactorRecoveryCodes
-                        recoveryCodesList={recoveryCodesList}
-                        fetchRecoveryCodes={fetchRecoveryCodes}
-                        errors={errors}
+                        codesLeft={props.recoveryCodesLeft ?? 0}
                     />
                 </div>
             ) : (
@@ -121,6 +120,13 @@ export default function ManageTwoFactor(props: Props) {
                 fetchSetupData={fetchSetupData}
                 errors={errors}
             />
+
+            {props.newRecoveryCodes ? (
+                <RecoveryCodesDialog
+                    key={props.newRecoveryCodes.join()}
+                    codes={props.newRecoveryCodes}
+                />
+            ) : null}
         </div>
     );
 }

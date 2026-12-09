@@ -154,6 +154,8 @@ function SecuritySettings(props: Extract<Props, { passwordConfirmed: true }>) {
                 canManageTwoFactor={props.canManageTwoFactor}
                 requiresConfirmation={props.requiresConfirmation}
                 twoFactorEnabled={props.twoFactorEnabled}
+                recoveryCodesLeft={props.recoveryCodesLeft}
+                newRecoveryCodes={props.newRecoveryCodes}
             />
 
             <ManagePasskeys
