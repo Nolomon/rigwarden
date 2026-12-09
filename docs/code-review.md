@@ -245,6 +245,8 @@ The picture is served only to its owner, by a controller, as exactly `image/webp
     }
 ```
 
+Even if a PHP file did reach the disk, it couldn't run: the nginx config in [`deploy/`](../deploy/nginx/rigwarden.conf) passes only `index.php` to PHP-FPM, and `storage/` is outside the web root.
+
 ## Proof
 
 Feature tests cover each fix through real requests:
