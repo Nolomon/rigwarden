@@ -13,11 +13,14 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const input = JSON.parse(readFileSync(0, 'utf8'));
 // The hook itself has 60 seconds. Git must fail fast instead of prompting for
 // credentials or waiting on an unreachable remote.
-const run = (command, args) =>
+const run = (command, args, stdin) =>
   spawnSync(command, args, {
     cwd: root,
     encoding: 'utf8',
+    input: stdin,
     timeout: 45_000,
+    // A whole phase's diff, lockfiles included, can pass Node's 1 MB default.
+    maxBuffer: 256 * 1024 * 1024,
     env: {
       ...process.env,
       GIT_TERMINAL_PROMPT: '0',
@@ -59,6 +62,22 @@ const read = (name) => {
 };
 const state = read(`phase-${phase}.state`);
 if (state === `complete ${commit}`) allowStop();
+
+// Rebasing the stack onto a newer main gives every commit a new hash but
+// leaves the phase's own changes alone. Their fingerprint (git patch-id of
+// the diff from where the phase leaves main) stays the same, so the review
+// still counts; any edit to the phase's code changes it.
+const fingerprint = (ref) => {
+  const base = git('merge-base', 'origin/main', ref);
+  const diff = base ? run('git', ['diff', '--no-color', '--no-ext-diff', base, ref]) : null;
+  if (diff?.status !== 0 || !diff.stdout) return '';
+  return run('git', ['patch-id', '--stable'], diff.stdout).stdout?.split(' ')[0] ?? '';
+};
+const reviewed = state.match(/^complete ([0-9a-f]{40})$/)?.[1];
+if (reviewed && git('cat-file', '-t', reviewed) === 'commit') {
+  const current = fingerprint(commit);
+  if (current && current === fingerprint(reviewed)) allowStop();
+}
 
 // Every block counts as an attempt, including "can't start", so a stack
 // problem nobody can fix doesn't block every turn forever.
