@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Exceptions\UnreadableImage;
 use ErrorException;
 use GdImage;
 use RuntimeException;
@@ -48,19 +49,20 @@ class ImageReencoder
      * Decode the image, turn it upright, crop it to a centered square, and
      * encode a new WebP.
      *
-     * @throws RuntimeException when the file isn't an image that can be decoded
+     * @throws UnreadableImage when the file isn't an image that can be decoded
+     * @throws RuntimeException when the server can't produce the output
      */
     public function toSquareWebp(string $path): string
     {
         if ($this->problemWith($path) !== null) {
-            throw new RuntimeException('Not an accepted image.');
+            throw new UnreadableImage('Not an accepted image.');
         }
 
         $bytes = (string) file_get_contents($path);
         $source = $this->quietly(fn (): GdImage|false => imagecreatefromstring($bytes));
 
         if ($source === false) {
-            throw new RuntimeException('The image could not be decoded.');
+            throw new UnreadableImage('The image could not be decoded.');
         }
 
         if (str_starts_with($bytes, "\xFF\xD8")) {
