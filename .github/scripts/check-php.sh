@@ -8,26 +8,37 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 
-docker run --rm -v "$root/deploy/php/99-rigwarden.ini:/tmp/99-rigwarden.ini:ro" ubuntu:24.04 bash -euo pipefail -c '
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get update -qq
-    apt-get install -y -qq software-properties-common >/dev/null
-    add-apt-repository -y ppa:ondrej/php >/dev/null
-    apt-get install -y -qq php8.6-fpm php8.6-cli php8.6-pgsql php8.6-gd php8.6-intl php8.6-mbstring php8.6-xml php8.6-curl >/dev/null
-    cp /tmp/99-rigwarden.ini /etc/php/8.6/fpm/conf.d/
+docker run --rm -i -v "$root/deploy/php/99-rigwarden.ini:/tmp/99-rigwarden.ini:ro" ubuntu:24.04 bash -euo pipefail -s <<'SCRIPT'
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq software-properties-common >/dev/null
+add-apt-repository -y ppa:ondrej/php >/dev/null
+apt-get install -y -qq php8.6-fpm php8.6-cli php8.6-pgsql php8.6-gd php8.6-intl php8.6-mbstring php8.6-xml php8.6-curl >/dev/null
+cp /tmp/99-rigwarden.ini /etc/php/8.6/fpm/conf.d/
 
-    failures=0
-    check() {
-        if eval "$2"; then echo "ok: $1"; else echo "FAIL: $1"; failures=$((failures + 1)); fi
-    }
+# PHP-FPM's own value of an ini setting. Its phpinfo is HTML, not the CLI's
+# "name => value" text, so strip both before reading the value.
+fpm_ini() {
+    php-fpm8.6 -i | sed -e 's/<[^>]*>/ /g' -e 's/=>/ /g' | awk -v name="$1" '$1 == name { value = $2 } END { print value }'
+}
 
-    check "PHP-FPM loads gd" "php-fpm8.6 -m | grep -qx gd"
-    check "PHP-FPM loads exif" "php-fpm8.6 -m | grep -qx exif"
-    check "GD can read and write WebP" "php8.6 -r '\''exit(gd_info()[\"WebP Support\"] ? 0 : 1);'\''"
-    check "PHP-FPM upload_max_filesize is 3M" "php-fpm8.6 -i | grep -qE \"^upload_max_filesize => 3M\""
-    check "PHP-FPM post_max_size is 4M" "php-fpm8.6 -i | grep -qE \"^post_max_size => 4M\""
-    check "PHP-FPM hides its version" "php-fpm8.6 -i | grep -qE \"^expose_php => Off\""
+failures=0
+expect() {
+    if [[ $3 == "$2" ]]; then
+        echo "ok: $1"
+    else
+        echo "FAIL: $1: expected '$2', got '$3'"
+        failures=$((failures + 1))
+    fi
+}
 
-    php-fpm8.6 -v | head -1
-    exit "$failures"
-'
+expect 'PHP-FPM loads gd' gd "$(php-fpm8.6 -m | grep -x gd || true)"
+expect 'PHP-FPM loads exif' exif "$(php-fpm8.6 -m | grep -x exif || true)"
+expect 'GD can read and write WebP' yes "$(php8.6 -r 'echo gd_info()["WebP Support"] ? "yes" : "no";')"
+expect 'PHP-FPM upload_max_filesize' 3M "$(fpm_ini upload_max_filesize)"
+expect 'PHP-FPM post_max_size' 4M "$(fpm_ini post_max_size)"
+expect 'PHP-FPM hides its version' Off "$(fpm_ini expose_php)"
+
+php-fpm8.6 -v | head -1
+exit "$failures"
+SCRIPT
