@@ -55,7 +55,7 @@ Don't change these without asking, and record each change in the **Decision log*
 
 ### Needs Nour
 
-- [ ] Try the main flows by hand with 2FA on.
+- [x] Try the main flows by hand with 2FA on.
 
 ## Phase 3: Code review, README, and submission
 
