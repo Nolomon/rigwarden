@@ -24,6 +24,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('settings/security', [SecurityController::class, 'edit'])->name('security.edit');
 
+    /*
+     * Recovery codes are shown once, right after they're generated (see
+     * SecurityController::edit). This replaces Fortify's route of the same
+     * path, which would show them again at any time.
+     */
+    Route::get('user/two-factor-recovery-codes', fn () => abort(404));
+
     Route::put('settings/password', [SecurityController::class, 'update'])
         ->middleware('throttle:6,1')
         ->name('user-password.update');
