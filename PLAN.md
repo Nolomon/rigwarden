@@ -6,7 +6,7 @@ This file says what each phase must achieve, not how to split it into PRs. `AGEN
 
 ## Product decisions
 
-Don't change these without asking.
+Don't change these without asking, and record each change in the **Decision log**.
 
 - **Stack:** Laravel 13 with the official React starter kit (Inertia 3, React 19, TypeScript, Tailwind 4, shadcn/ui, Fortify). It is the framework's own standard for a full-stack app with auth, ships TOTP 2FA, and keeps every endpoint a normal controller route that can be authorized, validated, and rate-limited with built-in tools.
 - **No public API in v1:** the Inertia UI is the only client. An API would add a second auth surface (tokens) with no consumer. If fleet agents need one later: Sanctum tokens with abilities, `/api/v1`, API Resources with a `{data, meta, links}` envelope and RFC 9457 problem-details errors, and generated docs behind an admin-only gate.
@@ -24,6 +24,7 @@ Don't change these without asking.
 - **Done when** covers work the agent can finish and verify. The agent ticks an item in the PR that completes it, after checking it, and gives the evidence in that PR. Once every item in a phase is ticked, the review starts automatically.
 - **Needs Nour** covers decisions, accounts, and checks only Nour can do. Agents never tick these, and they don't hold up the review.
 - Agents can clarify an item, but must not remove, weaken, or replace one without asking.
+- Adding, removing, weakening, or replacing an item or a product decision gets a **Decision log** entry in the same commit. Clarifications don't.
 
 ## Phase 1: Foundation
 
@@ -72,3 +73,9 @@ Don't change these without asking.
 
 - [ ] Read the README, especially the AI workflow section, and adjust it to your own voice.
 - [ ] Make the repo public and send the link to the reviewers.
+
+## Decision log
+
+Changes to the requirements or product decisions after they were first written, newest first, each one asked for by Nour. Clarifications aren't logged.
+
+- **2026-12-09: HTTP-to-HTTPS redirect moved to the Phase 3 deploy** ([#12](https://github.com/Nolomon/rigwarden/pull/12)). Phase 1 no longer asks the app to redirect plain HTTP; Phase 3 asks nginx to answer it with a 301. Plain HTTP reaches nginx before the app, so the redirect belongs in the server config.

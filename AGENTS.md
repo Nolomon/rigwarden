@@ -39,7 +39,9 @@ Laravel 13 on PHP 8.6, Inertia 3 + React 19 + TypeScript, Tailwind 4 with shadcn
 3. Draft every commit message with the `commit_msg` skill. Tick a **Done when** item only in the PR that completes it, after checking it, and put the evidence in that PR. Never tick **Needs Nour** items.
 4. Push each branch and open its PR with a body that says what changed, why, and how to verify it. When all are open, add them to the repo's single GitHub Stack, bottom to top, with `gh stack link <PR numbers>`.
 5. Once every **Done when** item is ticked, a Stop hook asks you to run the `phase-review` skill. Run it as it is: don't add context, review the phase yourself, or change files while it runs. Don't dispute or edit its report; give Nour its summary.
-6. Nour reviews the report and merges by merging a phase's **top** PR. Make changes Nour decides on in that phase's `review-fixes` branch, creating it on top if needed, and run the checks.
+6. Nour reviews the report and merges by merging a phase's **top** PR. A `review-fixes` branch holds only the review's own fixes: never add commits to it.
+7. Build each change Nour asks for after the review on its own branch on top of the stack, named `phase<N>/<next two-digit number>-<name>`, and run the checks. Open its PR as in step 4, say in its body which review finding it answers or that it's a new request, and link it into the stack. The new branch becomes the phase's top, so the Stop hook runs the review again: build every change Nour asked for before you stop, so one review covers them all.
+8. Change requirements or **Product decisions** in `PLAN.md` only when Nour asks, and add an entry to its **Decision log** in the same commit. While a phase is being built, put the change in the PR whose code depends on it. After the phase's review, put it on its own branch as in step 7. Once the phase is merged, put it in the bottom PR of the next phase that isn't merged, with any code it needs as a **Done when** item there, or on a branch off `main` if no phase is open. Leave a merged phase's ticked items as they are, except to clarify them.
 
 <laravel-boost-guidelines>
 === foundation rules ===
