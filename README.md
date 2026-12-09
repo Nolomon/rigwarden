@@ -2,6 +2,11 @@
 
 Rigwarden is a small Laravel app where a signed-in user manages their crypto-mining machines: add a miner, point it at another pool, and see who changed its pool, when, and from where. It answers MM International's practical task.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.webp">
+  <img src="docs/screenshots/dashboard-light.webp" alt="Rigwarden's dashboard: a prompt to turn on two-factor authentication and the latest pool changes across the user's miners">
+</picture>
+
 | Part                      | Where                                                                                             |
 | ------------------------- | ------------------------------------------------------------------------------------------------- |
 | 1. Build                  | This app. See [What it does](#what-it-does) and the feature tests in `tests/Feature`.             |
@@ -19,6 +24,41 @@ Stack: Laravel 13 on PHP 8.6, Inertia 3 with React 19 and TypeScript, Tailwind 4
 - **Profile pictures:** an upload is accepted only if its bytes decode as a JPEG, PNG or WebP of at most 2 MB and 4096 × 4096 pixels. It is then redrawn as a new 512 × 512 WebP, so no byte of the original file is kept, and stored under a random name on the private disk outside the web root. A controller serves it with `nosniff` (`app/Support/ImageReencoder.php`, `app/Actions/Users/UpdateUserAvatar.php`). A PHP file renamed to `.jpg` is rejected, and PHP code hidden inside a real image doesn't survive re-encoding.
 
 The feature tests prove the task's cases: `tests/Feature/Miners/MinerPoolTest.php` shows a user can't view or change another user's miner and that a refused or rate-limited change writes nothing, and `tests/Feature/Settings/AvatarTest.php` shows a fake image is rejected and a disguised one is neutralized.
+
+<table>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/miners-dark.webp">
+        <img src="docs/screenshots/miners-light.webp" alt="The miners list, each with its IP address, worker name and pool URL">
+      </picture>
+      <p align="center"><sub>Each user sees only their own miners.</sub></p>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/miner-history-dark.webp">
+        <img src="docs/screenshots/miner-history-light.webp" alt="A miner's page with its pool history: who changed the pool, when, from which IP address and browser">
+      </picture>
+      <p align="center"><sub>Every pool change is recorded, with who made it and from where.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/change-pool-dark.webp">
+        <img src="docs/screenshots/change-pool-light.webp" alt="The change pool dialog, which accepts only a stratum+tcp or stratum+ssl URL with a host and port">
+      </picture>
+      <p align="center"><sub>A pool change takes only a stratum URL with a host and port.</sub></p>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/two-factor-dark.webp">
+        <img src="docs/screenshots/two-factor-light.webp" alt="Two-factor authentication setup with a QR code and a setup key">
+      </picture>
+      <p align="center"><sub>Optional TOTP two-factor authentication.</sub></p>
+    </td>
+  </tr>
+</table>
 
 ## Running it locally
 
