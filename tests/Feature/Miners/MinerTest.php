@@ -137,7 +137,18 @@ describe('store', function () {
         'IP address' => ['ip_address', '192.168.1.300', 'The IP address field must be a valid IP address.'],
         'worker name' => ['worker_name', 'account rig01', 'The worker name may only contain letters, numbers, dots, dashes, and underscores, and must start with a letter or number.'],
         'name over 100 characters' => ['name', str_repeat('r', 101), 'The name field must not be greater than 100 characters.'],
+        'name that is not valid UTF-8' => ['name', "rig-\xFF\xFE", 'The name can only contain letters, numbers, spaces, and symbols.'],
+        'name with a control character' => ['name', "rig\x07-01", 'The name can only contain letters, numbers, spaces, and symbols.'],
     ]);
+
+    it('stores the user agent as valid text without NUL bytes', function () {
+        $this->actingAs(User::factory()->create())
+            ->withHeader('User-Agent', "Rig\xFFTest\x00/1.0")
+            ->post(route('miners.store'), minerForm())
+            ->assertSessionHasNoErrors();
+
+        expect(PoolChange::query()->sole()->user_agent)->toBe('Rig?Test/1.0');
+    });
 
     it('rejects a name the user already gave another miner', function () {
         $user = User::factory()->create();

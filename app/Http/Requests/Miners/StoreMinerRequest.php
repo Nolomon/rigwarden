@@ -32,9 +32,13 @@ class StoreMinerRequest extends FormRequest
 
         return [
             'name' => [
+                // Invalid text must stop here: PostgreSQL rejects it in the unique check.
+                'bail',
                 'required',
                 'string',
                 'max:100',
+                // Valid UTF-8 without control characters (the /u flag fails on invalid bytes).
+                'regex:/^\P{Cc}+$/u',
                 Rule::unique('miners')->where('user_id', $userId),
             ],
             'ip_address' => ['required', 'string', 'ip'],
@@ -52,6 +56,7 @@ class StoreMinerRequest extends FormRequest
     {
         return [
             'name.unique' => __('You already have a miner with this name.'),
+            'name.regex' => __('The name can only contain letters, numbers, spaces, and symbols.'),
         ];
     }
 
