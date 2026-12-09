@@ -6,6 +6,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
+import { passkeyErrorMessage } from '@/lib/passkeys';
 
 type Props = {
     routes?: {
@@ -23,17 +24,20 @@ export default function PasskeyVerify({
     loadingLabel,
     separator,
 }: Props = {}) {
-    const { verify, isLoading, error, isSupported } = usePasskeyVerify({
-        ...(routes && {
-            routes: {
-                options: routes.options.url,
-                submit: routes.submit.url,
+    const { verify, isLoading, error, errorInstance, isSupported } =
+        usePasskeyVerify({
+            ...(routes && {
+                routes: {
+                    options: routes.options.url,
+                    submit: routes.submit.url,
+                },
+            }),
+            onSuccess: (response) => {
+                router.visit(response.redirect ?? '/dashboard');
             },
-        }),
-        onSuccess: (response) => {
-            router.visit(response.redirect ?? '/dashboard');
-        },
-    });
+        });
+
+    const message = passkeyErrorMessage(error, errorInstance);
 
     if (!isSupported) {
         return null;
@@ -54,20 +58,15 @@ export default function PasskeyVerify({
                         ? (loadingLabel ?? 'Authenticating...')
                         : (label ?? 'Sign in with a passkey')}
                 </Button>
-                {error && (
-                    <InputError message={error} className="text-center" />
+                {message && (
+                    <InputError message={message} className="text-center" />
                 )}
             </div>
 
-            <div className="relative my-6">
-                <div className="absolute inset-0 flex items-center">
-                    <Separator className="w-full" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">
-                        {separator ?? 'Or continue with email'}
-                    </span>
-                </div>
+            <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground uppercase">
+                <Separator className="flex-1" />
+                <span>{separator ?? 'Or continue with email'}</span>
+                <Separator className="flex-1" />
             </div>
         </>
     );
