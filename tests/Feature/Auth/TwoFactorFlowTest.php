@@ -128,7 +128,8 @@ test('a recovery code signs in once and is then used up', function () {
     $this->post(route('two-factor.login.store'), ['recovery_code' => $recoveryCode]);
     $this->assertAuthenticatedAs($user);
 
-    expect($user->fresh()?->recoveryCodes())->not->toContain($recoveryCode);
+    // Removed, not swapped for a new code the user has never seen.
+    expect($user->fresh()?->recoveryCodes())->not->toContain($recoveryCode)->toHaveCount(7);
 
     $this->post(route('logout'));
     $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password']);

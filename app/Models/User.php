@@ -13,6 +13,8 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Fortify\Contracts\PasskeyUser;
+use Laravel\Fortify\Events\RecoveryCodeReplaced;
+use Laravel\Fortify\Fortify;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
@@ -61,6 +63,28 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Use up a recovery code. Fortify swaps a used code for a new one that is
+     * never shown, because codes can be viewed again in its default setup.
+     * Here they're shown only once, so the code is removed instead, and the
+     * codes left are exactly the ones the user saved.
+     *
+     * @param  string  $code
+     */
+    public function replaceRecoveryCode($code): void
+    {
+        $codesLeft = array_values(array_filter(
+            $this->recoveryCodes(),
+            fn (mixed $recoveryCode): bool => is_string($recoveryCode) && $recoveryCode !== $code,
+        ));
+
+        $this->forceFill([
+            'two_factor_recovery_codes' => Fortify::currentEncrypter()->encrypt((string) json_encode($codesLeft)),
+        ])->save();
+
+        RecoveryCodeReplaced::dispatch($this, $code);
     }
 
     /**

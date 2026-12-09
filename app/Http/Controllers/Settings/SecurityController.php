@@ -15,6 +15,7 @@ use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 use Laravel\Fortify\Features;
+use Laravel\Fortify\Fortify;
 
 class SecurityController extends Controller
 {
@@ -60,8 +61,14 @@ class SecurityController extends Controller
         ];
 
         if (Features::canManageTwoFactorAuthentication()) {
-            $props['twoFactorEnabled'] = $user->hasEnabledTwoFactorAuthentication();
+            $twoFactorEnabled = $user->hasEnabledTwoFactorAuthentication();
+
+            $props['twoFactorEnabled'] = $twoFactorEnabled;
             $props['requiresConfirmation'] = Features::optionEnabled(Features::twoFactorAuthentication(), 'confirm');
+            $props['recoveryCodesLeft'] = $twoFactorEnabled ? count($user->recoveryCodes()) : 0;
+            $props['newRecoveryCodes'] = $twoFactorEnabled && $this->recoveryCodesWereJustGenerated($request)
+                ? $user->recoveryCodes()
+                : null;
         }
 
         return Inertia::render('settings/security', $props);
@@ -95,5 +102,17 @@ class SecurityController extends Controller
         $elapsed = Date::now()->unix() - (is_int($confirmedAt) ? $confirmedAt : 0);
 
         return $elapsed > config()->integer('auth.password_timeout', 10800);
+    }
+
+    /**
+     * Recovery codes are shown once: on the page that follows confirming
+     * two-factor authentication or regenerating the codes.
+     */
+    private function recoveryCodesWereJustGenerated(Request $request): bool
+    {
+        return in_array($request->session()->get('status'), [
+            Fortify::TWO_FACTOR_AUTHENTICATION_CONFIRMED,
+            Fortify::RECOVERY_CODES_GENERATED,
+        ], true);
     }
 }
