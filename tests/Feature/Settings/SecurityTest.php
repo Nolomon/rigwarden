@@ -39,21 +39,50 @@ class SecurityTest extends TestCase
             );
     }
 
-    public function test_security_page_requires_password_confirmation_when_enabled()
+    public function test_security_page_asks_for_the_password_in_place_and_shows_nothing_else_until_then()
     {
-        $this->requireFortifyFeature(Features::twoFactorAuthentication());
-
         $user = User::factory()->create();
-
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => true,
+        $user->passkeys()->create([
+            'name' => 'Laptop',
+            'credential_id' => 'credential-id',
+            'credential' => [],
         ]);
 
-        $response = $this->actingAs($user)
-            ->get(route('security.edit'));
+        $this->actingAs($user)
+            ->get(route('security.edit'))
+            ->assertOk()
+            ->assertSessionHas('url.intended', route('security.edit'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('settings/security')
+                ->where('passwordConfirmed', false)
+                ->missing('passkeys')
+                ->missing('twoFactorEnabled')
+                ->missing('newRecoveryCodes'),
+            );
+    }
 
-        $response->assertRedirect(route('password.confirm'));
+    public function test_security_page_asks_again_once_the_confirmation_expires()
+    {
+        $user = User::factory()->create();
+        $expiredAt = time() - config()->integer('auth.password_timeout') - 1;
+
+        $this->actingAs($user)
+            ->withSession(['auth.password_confirmed_at' => $expiredAt])
+            ->get(route('security.edit'))
+            ->assertInertia(fn (Assert $page) => $page->where('passwordConfirmed', false));
+    }
+
+    public function test_confirming_the_password_returns_to_the_security_page()
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('security.edit'));
+
+        $this->post(route('password.confirm.store'), ['password' => 'password'])
+            ->assertRedirect(route('security.edit'));
+
+        $this->get(route('security.edit'))
+            ->assertInertia(fn (Assert $page) => $page->where('passwordConfirmed', true));
     }
 
     public function test_security_page_renders_without_two_factor_when_feature_is_disabled()
