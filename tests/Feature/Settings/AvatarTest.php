@@ -219,6 +219,8 @@ describe('upload', function () {
     });
 
     it('limits uploads to 10 a minute', function () {
+        // The wait time in the message counts down from the first upload.
+        $this->freezeSecond();
         $user = User::factory()->create();
 
         foreach (range(1, 10) as $attempt) {
@@ -226,8 +228,11 @@ describe('upload', function () {
         }
 
         $this->actingAs($user)
-            ->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('a.png', imageBytes('png'))])
-            ->assertTooManyRequests();
+            ->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('b.png', imageBytes('png'))])
+            ->assertHeader('Retry-After')
+            ->assertSessionHasErrors(['avatar' => 'Too many uploads. Try again in 60 seconds.']);
+
+        storedAvatar($user->refresh());
     });
 
     it('turns a JPEG upright using its EXIF orientation', function (int $orientation, array $quadrants) {

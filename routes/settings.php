@@ -15,7 +15,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('settings/avatar', [AvatarController::class, 'show'])->name('avatar.show');
     // Decoding and re-encoding an image costs real CPU and memory.
     Route::post('settings/avatar', [AvatarController::class, 'update'])
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:avatar-uploads')
         ->name('avatar.update');
     Route::delete('settings/avatar', [AvatarController::class, 'destroy'])->name('avatar.destroy');
 });

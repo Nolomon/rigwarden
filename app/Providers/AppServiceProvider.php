@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -36,28 +37,39 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Pool changes are limited per user, so a stolen session can't repoint a
      * whole fleet at once, and per IP address, so one client can't do it
-     * across many accounts. A limited change answers with a form error.
+     * across many accounts. Avatar uploads are limited per user, since each
+     * one is decoded and re-encoded. A limited request answers with a form
+     * error that says how long to wait.
      */
     protected function configureRateLimiting(): void
     {
+        $tooManyPoolChanges = $this->formErrorWhenLimited('pool_url', 'Too many pool changes. Try again in :seconds seconds.');
+
         RateLimiter::for('pool-changes', fn (Request $request): array => [
-            Limit::perMinute(10)->by('user:'.$request->user()?->id)->response($this->tooManyPoolChanges(...)),
-            Limit::perMinute(30)->by('ip:'.$request->ip())->response($this->tooManyPoolChanges(...)),
+            Limit::perMinute(10)->by('user:'.$request->user()?->id)->response($tooManyPoolChanges),
+            Limit::perMinute(30)->by('ip:'.$request->ip())->response($tooManyPoolChanges),
         ]);
+
+        RateLimiter::for('avatar-uploads', fn (Request $request): Limit => Limit::perMinute(10)
+            ->by('user:'.$request->user()?->id)
+            ->response($this->formErrorWhenLimited('avatar', 'Too many uploads. Try again in :seconds seconds.')));
     }
 
     /**
-     * Send the user back to the form with the wait time as the error.
+     * A rate-limit response that sends the user back to the form with the
+     * wait time as the field's error, keeping the Retry-After headers.
      *
-     * @param  array<string, int>  $headers
+     * @return Closure(Request, array<string, int>): RedirectResponse
      */
-    protected function tooManyPoolChanges(Request $request, array $headers): RedirectResponse
+    protected function formErrorWhenLimited(string $field, string $message): Closure
     {
-        return back()
-            ->withErrors(['pool_url' => __('Too many pool changes. Try again in :seconds seconds.', [
-                'seconds' => $headers['Retry-After'] ?? 60,
-            ])])
-            ->withHeaders($headers);
+        return function (Request $request, array $headers) use ($field, $message): RedirectResponse {
+            $seconds = $headers['Retry-After'] ?? null;
+
+            return back()
+                ->withErrors([$field => __($message, ['seconds' => is_int($seconds) ? $seconds : 60])])
+                ->withHeaders($headers);
+        };
     }
 
     /**
