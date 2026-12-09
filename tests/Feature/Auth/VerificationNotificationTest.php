@@ -17,7 +17,7 @@ class VerificationNotificationTest extends TestCase
     {
         parent::setUp();
 
-        $this->skipUnlessFortifyHas(Features::emailVerification());
+        $this->requireFortifyFeature(Features::emailVerification());
     }
 
     public function test_sends_verification_notification(): void

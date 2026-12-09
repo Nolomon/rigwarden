@@ -17,10 +17,12 @@ abstract class TestCase extends BaseTestCase
         $this->withoutVite();
     }
 
-    protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void
+    /**
+     * Rigwarden depends on every Fortify feature these tests cover, so turning
+     * one off must fail the suite instead of quietly skipping its tests.
+     */
+    protected function requireFortifyFeature(string $feature): void
     {
-        if (! Features::enabled($feature)) {
-            $this->markTestSkipped($message ?? "Fortify feature [{$feature}] is not enabled.");
-        }
+        $this->assertTrue(Features::enabled($feature), "Fortify feature [{$feature}] must stay enabled.");
     }
 }
