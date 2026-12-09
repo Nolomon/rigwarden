@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Installs PHP on a fresh Ubuntu LTS container with the README's commands,
+# Installs PHP 8.6 from the ondrej/php PPA on a fresh Ubuntu 24.04 container,
 # adds deploy/php/99-rigwarden.ini, and checks what profile pictures need:
 # GD with WebP, EXIF, and PHP-FPM upload limits above the app's 2 MB.
 
