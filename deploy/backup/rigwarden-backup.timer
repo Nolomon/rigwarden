@@ -1,0 +1,12 @@
+# Rigwarden backup: /etc/systemd/system/rigwarden-backup.timer
+[Unit]
+Description=Daily encrypted off-site backup of Rigwarden
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 UTC
+RandomizedDelaySec=30m
+# Run a missed backup at the next boot.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
