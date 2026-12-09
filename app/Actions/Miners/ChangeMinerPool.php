@@ -47,12 +47,22 @@ class ChangeMinerPool
                 'old_pool_url' => $oldPoolUrl,
                 'new_pool_url' => $poolUrl,
                 'ip_address' => $ipAddress,
-                'user_agent' => $userAgent === null ? null : mb_substr($userAgent, 0, 512),
+                'user_agent' => $userAgent === null ? null : $this->storableUserAgent($userAgent),
             ]);
             $change->user()->associate($actor);
             $miner->poolChanges()->save($change);
 
             return true;
         });
+    }
+
+    /**
+     * The User-Agent header is whatever the client sent. Keep it as valid
+     * UTF-8 without NUL bytes, which PostgreSQL refuses to store, and cut it
+     * to the column's length.
+     */
+    private function storableUserAgent(string $userAgent): string
+    {
+        return mb_substr(str_replace("\0", '', mb_scrub($userAgent, 'UTF-8')), 0, 512);
     }
 }
