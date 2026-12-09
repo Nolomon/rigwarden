@@ -122,6 +122,7 @@ it('rejects the pool the miner already uses, in any letter case, and writes noth
 });
 
 it('limits each user to 10 pool changes a minute and writes nothing past the limit', function () {
+    $this->freezeSecond();
     $user = User::factory()->create();
     $miner = Miner::factory()->for($user)->create(['pool_url' => OLD_POOL]);
 
@@ -141,6 +142,7 @@ it('limits each user to 10 pool changes a minute and writes nothing past the lim
 });
 
 it('limits each IP address to 30 pool changes a minute across accounts', function () {
+    $this->freezeSecond();
     $users = User::factory()->count(4)->create();
     $miners = $users->map(fn (User $user) => Miner::factory()->for($user)->create(['pool_url' => OLD_POOL]));
 
