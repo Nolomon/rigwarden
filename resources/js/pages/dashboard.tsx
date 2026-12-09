@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Plus, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Plus, ShieldAlert } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/datetime';
@@ -26,12 +26,7 @@ export default function Dashboard({
                     Welcome, {firstName}
                 </h1>
 
-                {auth.user.two_factor_enabled ? (
-                    <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <ShieldCheck className="size-4 text-success" />
-                        Two-factor authentication is on.
-                    </p>
-                ) : (
+                {auth.user.two_factor_enabled ? null : (
                     <section className="flex flex-col gap-4 rounded-lg border border-primary/40 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex gap-3">
                             <ShieldAlert className="mt-0.5 size-5 shrink-0 text-primary dark:text-copper" />
@@ -84,8 +79,12 @@ export default function Dashboard({
                                 </h2>
                                 <p className="text-sm text-muted-foreground">
                                     Across your {minersCount}{' '}
-                                    {minersCount === 1 ? 'miner' : 'miners'}.
-                                    Check that you made each one.
+                                    {minersCount === 1 ? 'miner' : 'miners'}. If
+                                    you don't recognize a change, change your
+                                    password
+                                    {auth.user.two_factor_enabled
+                                        ? '.'
+                                        : ' and turn on two-factor authentication.'}
                                 </p>
                             </div>
                             <Button variant="ghost" size="sm" asChild>
