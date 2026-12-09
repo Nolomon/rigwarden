@@ -31,7 +31,8 @@ composer setup   # installs dependencies, creates .env and the SQLite database, 
 composer dev     # serves the app at http://localhost:8000 with Vite
 ```
 
-Mail goes to the log locally, so the email verification link is in `storage/logs/laravel.log`.
+> [!IMPORTANT]
+> **No email is sent locally. Look in the log instead.** After you register, the app asks you to verify your email address before you can use it. The verification email, and any password-reset email, is written to the log: it appears in the **logs** pane of `composer dev` and in `storage/logs/laravel.log`. Copy the link from the latest message into the browser.
 
 Before pushing, run every check CI runs:
 
@@ -73,7 +74,7 @@ One Ubuntu 24.04 LTS server runs nginx, PHP 8.6-FPM and PostgreSQL. The config f
 
 - **Firewall and SSH:** UFW blocks all incoming traffic except SSH (rate-limited), HTTP and HTTPS. SSH accepts keys only, with no root login, and unattended upgrades install security updates. PostgreSQL listens only on localhost.
 - **PHP:** PHP 8.6-FPM from the `ondrej/php` PPA, with `gd` (with WebP) and `exif` for profile pictures. `deploy/php/99-rigwarden.ini` raises the upload limits just above the app's 2 MB, hides the PHP version, and turns on OPcache.
-- **The app:** a deploy user owns the code, and PHP runs as `www-data`, which can write only to `storage/` and `bootstrap/cache/`. In production (`APP_ENV=production`, `APP_DEBUG=false`) the app forces HTTPS URLs and secure cookies and sends HSTS. Keep a copy of `APP_KEY` off the server, because it decrypts the 2FA secrets.
+- **The app:** a deploy user owns the code, and PHP runs as `www-data`, which can write only to `storage/` and `bootstrap/cache/`. In production (`APP_ENV=production`, `APP_DEBUG=false`) the app forces HTTPS URLs and secure cookies and sends HSTS. Set `MAIL_*` to a real mail provider, because users must verify their email address and may need to reset their password. Keep a copy of `APP_KEY` off the server, because it decrypts the 2FA secrets.
 - **nginx and SSL:** `deploy/nginx/rigwarden.conf` answers all plain HTTP with a 301 to HTTPS, refuses TLS for unknown host names, and serves TLS 1.2 and 1.3 with a Let's Encrypt certificate that certbot renews. It passes only `index.php` to PHP-FPM and answers any other `.php` path with a 404, so an uploaded file can never run. To check the redirect, `curl -I http://rigwarden.example.com` should answer `301` with an `https://` location.
 
 **Backups the web server can't read or delete.** Every night a systemd timer dumps the database and the uploaded pictures, encrypts them, and uploads them off the server (`deploy/backup/`).
