@@ -51,7 +51,7 @@ Don't change these without asking, and record each change in the **Decision log*
 - [x] A user can add a miner (name, IP address, pool URL, worker name) and list and view only their own miners.
 - [x] A user can change the pool URL of their own miners only. The pool URL rule, the rate limit, and the audit log (user, time, old value, new value, IP) work, and the miner page shows the change history.
 - [x] Feature tests prove that a user can't view or change another user's miner, and that a rejected or rate-limited change writes nothing.
-- [ ] A user can upload, replace, and remove a profile picture. A PHP file renamed to `.jpg` is rejected, a real image carrying PHP code is neutralized by re-encoding, and nothing uploaded can run; feature tests prove each case.
+- [x] A user can upload, replace, and remove a profile picture. A PHP file renamed to `.jpg` is rejected, a real image carrying PHP code is neutralized by re-encoding, and nothing uploaded can run; feature tests prove each case.
 
 ### Needs Nour
 
