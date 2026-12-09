@@ -20,6 +20,14 @@ class MinerPolicy
         return $this->owns($user, $miner);
     }
 
+    /**
+     * Determine whether the user can change the miner's pool.
+     */
+    public function update(User $user, Miner $miner): Response
+    {
+        return $this->owns($user, $miner);
+    }
+
     private function owns(User $user, Miner $miner): Response
     {
         return $miner->user_id === $user->id
