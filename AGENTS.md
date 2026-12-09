@@ -19,7 +19,7 @@ Laravel 13 on PHP 8.6, Inertia 3 + React 19 + TypeScript, Tailwind 4 with shadcn
 
 - American English in code, comments, docs, and UI copy.
 - Security first: validate every input in a Form Request, authorize every record access through a Policy, never trust client file names or MIME types, never mass-assign `user_id`, and never log secrets, 2FA secrets, or recovery codes.
-- Every pool change goes through `ChangeMinerPool`, which writes the audit row in the same transaction. Audit rows are append-only: never add update or delete paths for them.
+- Every pool change goes through `ChangeMinerPool`, which writes the audit row in the same transaction. Audit rows are append-only: never add update or delete paths for them. The one exception is deleting an account, which deletes the user's miners and their audit rows by database cascade: the owner's data leaves with the owner.
 - Uploaded images are decoded and re-encoded server-side, stored on the private disk under a generated name, and served by a controller with `nosniff`. Never move an upload into `public/`.
 - Every bug fix and every security rule gets a feature test. Don't weaken or delete a test to make a change pass.
 - Deployment target is a single Ubuntu LTS server (nginx, PHP-FPM, PostgreSQL), not Laravel Cloud; ignore the Laravel Cloud deployment note in the Boost block below.

@@ -12,7 +12,7 @@ Don't change these without asking, and record each change in the **Decision log*
 - **No public API in v1:** the Inertia UI is the only client. An API would add a second auth surface (tokens) with no consumer. If fleet agents need one later: Sanctum tokens with abilities, `/api/v1`, API Resources with a `{data, meta, links}` envelope and RFC 9457 problem-details errors, and generated docs behind an admin-only gate.
 - **2FA:** TOTP through Fortify, with recovery codes and a password re-check before enabling or viewing codes. Opt-in per user, as the task allows; the README explains how to enforce it.
 - **Ownership:** a user only ever sees or changes their own miners. Other users' miners answer 404, not 403, so IDs can't be probed.
-- **Pool changes:** a dedicated `PATCH` endpoint changes only the pool URL. It is rate-limited per user and per IP, and every change (including the initial pool when a miner is added) writes an append-only audit row with user, time, old value, new value, IP, and user agent, in the same database transaction.
+- **Pool changes:** a dedicated `PATCH` endpoint changes only the pool URL. It is rate-limited per user and per IP, and every change (including the initial pool when a miner is added) writes an append-only audit row with user, time, old value, new value, IP, and user agent, in the same database transaction. Deleting an account deletes its miners and their audit rows with it.
 - **Pool URL:** `stratum+tcp://` or `stratum+ssl://`, a valid host name or IP, an explicit port, and nothing else (no credentials, path, query, or fragment).
 - **Avatars:** accepted only if the bytes decode as JPEG, PNG, or WebP within size and dimension limits, then re-encoded to a 512×512 WebP with a random name on the private disk and served by a controller with `nosniff`. The original bytes are never stored, so a disguised PHP file or polyglot can't survive, and nothing under the upload path is ever executable.
 - **Databases:** SQLite for local setup and the default test run; PostgreSQL in production and in a CI job.
@@ -78,4 +78,5 @@ Don't change these without asking, and record each change in the **Decision log*
 
 Changes to the requirements or product decisions after they were first written, newest first, each one asked for by Nour. Clarifications aren't logged.
 
+- **2026-12-09: Deleting an account deletes its pool-change history** ([#21](https://github.com/Nolomon/rigwarden/pull/21)). Audit rows stay append-only, except that deleting an account deletes the user's miners and their audit rows by database cascade, so the owner's data leaves with the owner. Answers Phase 2 review finding D1.
 - **2026-12-09: HTTP-to-HTTPS redirect moved to the Phase 3 deploy** ([#12](https://github.com/Nolomon/rigwarden/pull/12)). Phase 1 no longer asks the app to redirect plain HTTP; Phase 3 asks nginx to answer it with a 301. Plain HTTP reaches nginx before the app, so the redirect belongs in the server config.
