@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 #
-# Runs deploy/nginx/rigwarden.conf in Ubuntu 24.04's own nginx, the one the
-# README installs, in a Docker container, and checks what
-# the README promises: plain HTTP only ever answers with a 301 to HTTPS, other
-# host names get no TLS, only index.php would reach PHP, and request bodies up
-# to post_max_size get through while larger ones are refused.
+# Runs deploy/nginx/rigwarden.conf in Ubuntu 24.04's own nginx, in a Docker
+# container, and checks what the config promises: plain HTTP only ever
+# answers with a 301 to HTTPS, other host names get no TLS, only index.php
+# would reach PHP, and request bodies up to post_max_size get through while
+# larger ones are refused.
 #
 # There is no PHP-FPM in the container, so a request nginx passes on to PHP
 # answers 502: that is how "reached PHP" shows up here.
@@ -39,7 +39,7 @@ volumes=(
     -v "$work/letsencrypt:/var/www/letsencrypt:ro"
 )
 
-# Install nginx as the README does, replace the default site, check the
+# Install Ubuntu's nginx, replace the default site, check the
 # config, and run nginx in the foreground.
 docker run -d --name "$container" -p 127.0.0.1:8080:80 -p 127.0.0.1:8443:443 "${volumes[@]}" ubuntu:24.04 bash -euo pipefail -c '
     export DEBIAN_FRONTEND=noninteractive
