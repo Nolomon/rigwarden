@@ -1,4 +1,5 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
+import ChangePoolDialog from '@/components/change-pool-dialog';
 import PoolHistory from '@/components/pool-history';
 import { index, show } from '@/routes/miners';
 import type { Miner, Paginated, PoolChange } from '@/types';
@@ -32,8 +33,11 @@ export default function ShowMiner({
                         <dt className="text-sm text-muted-foreground">
                             Pool URL
                         </dt>
-                        <dd className="font-mono text-sm break-all">
-                            {miner.pool_url}
+                        <dd className="flex flex-wrap items-center justify-between gap-3">
+                            <span className="min-w-0 font-mono text-sm break-all">
+                                {miner.pool_url}
+                            </span>
+                            <ChangePoolDialog miner={miner} />
                         </dd>
                     </div>
                 </dl>
