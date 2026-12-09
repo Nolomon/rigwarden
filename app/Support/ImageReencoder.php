@@ -27,11 +27,19 @@ class ImageReencoder
     public const int OUTPUT_SIDE = 512;
 
     /**
+     * Decoder warnings that don't make an image unusable: libpng's warnings
+     * about PNG color information (ICC profile, sRGB, chromaticity, gamma),
+     * such as "iCCP: known incorrect sRGB profile" for the profile Photoshop
+     * embeds. GD ignores those chunks, so they never change the pixels drawn.
+     */
+    private const string HARMLESS_DECODER_WARNING = '/libpng warning: (iCCP|sRGB|cHRM|gAMA):/';
+
+    /**
      * Why the file can't be used, or null when its header looks acceptable.
      */
     public function problemWith(string $path): ?string
     {
-        $info = $this->ignoringWarnings(fn (): array|false => getimagesize($path));
+        [$info] = $this->collectingWarnings(fn (): array|false => getimagesize($path));
 
         if ($info === false || ! in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
             return 'The :attribute must be a JPEG, PNG, or WebP image.';
@@ -58,10 +66,19 @@ class ImageReencoder
         }
 
         $bytes = (string) file_get_contents($path);
-        $source = $this->ignoringWarnings(fn (): GdImage|false => $this->decode($bytes));
+        [$source, $warnings] = $this->collectingWarnings(fn (): GdImage|false => $this->decode($bytes));
 
         if ($source === false) {
             throw new UnreadableImage('The image could not be decoded.');
+        }
+
+        // A decoder can warn and still return an image, such as libjpeg's
+        // "Premature end of JPEG file" for a truncated upload, which would be
+        // saved partly gray. Only color-information warnings are harmless.
+        foreach ($warnings as $warning) {
+            if (preg_match(self::HARMLESS_DECODER_WARNING, $warning) !== 1) {
+                throw new UnreadableImage('The image decoder reported a problem: '.$warning);
+            }
         }
 
         if (str_starts_with($bytes, "\xFF\xD8")) {
@@ -111,7 +128,7 @@ class ImageReencoder
 
         // Phone EXIF often has odd maker tags that make PHP warn while it
         // still reads the rest.
-        $exif = $this->ignoringWarnings(fn (): array|false => exif_read_data($path, 'IFD0'));
+        [$exif] = $this->collectingWarnings(fn (): array|false => exif_read_data($path, 'IFD0'));
         $orientation = is_array($exif) ? ($exif['Orientation'] ?? 1) : 1;
 
         return is_int($orientation) && $orientation >= 1 && $orientation <= 8 ? $orientation : 1;
@@ -157,27 +174,32 @@ class ImageReencoder
     }
 
     /**
-     * Run an image call, ignoring the warnings Laravel would otherwise turn
-     * into exceptions, and let its result alone decide.
-     *
-     * Image libraries warn about things they recover from, such as the sRGB
-     * color profile Photoshop embeds in PNGs, which libpng calls "known
-     * incorrect". Whether that reaches PHP depends on how GD was built, so a
-     * warning must never reject an image the call still returned.
+     * Run an image call and return its result with the warnings and notices
+     * it raised, instead of letting Laravel turn them into exceptions. The
+     * caller decides which ones matter. Other error levels, such as
+     * deprecations, still reach Laravel.
      *
      * @template T
      *
      * @param  callable(): T  $call
-     * @return T
+     * @return array{0: T, 1: list<string>}
      */
-    private function ignoringWarnings(callable $call): mixed
+    private function collectingWarnings(callable $call): array
     {
-        set_error_handler(fn (): bool => true);
+        $warnings = [];
+
+        set_error_handler(function (int $level, string $message) use (&$warnings): bool {
+            $warnings[] = $message;
+
+            return true;
+        }, E_WARNING | E_NOTICE | E_USER_WARNING | E_USER_NOTICE);
 
         try {
-            return $call();
+            $result = $call();
         } finally {
             restore_error_handler();
         }
+
+        return [$result, $warnings];
     }
 }
