@@ -40,9 +40,10 @@ function polyglotJpeg(): string
 
 /**
  * An 80 by 80 JPEG with red, green, blue and white quadrants (top left, top
- * right, bottom left, bottom right) and an EXIF Orientation tag.
+ * right, bottom left, bottom right) and an EXIF Orientation tag, optionally
+ * followed by a malformed tag that makes PHP's EXIF reader warn.
  */
-function quadrantJpeg(int $orientation): string
+function quadrantJpeg(int $orientation, bool $withMalformedTag = false): string
 {
     $image = imagecreatetruecolor(80, 80);
     foreach ([[0, 0, [255, 0, 0]], [40, 0, [0, 255, 0]], [0, 40, [0, 0, 255]], [40, 40, [255, 255, 255]]] as [$x, $y, $rgb]) {
@@ -53,9 +54,12 @@ function quadrantJpeg(int $orientation): string
     imagejpeg($image, null, 95);
     $jpeg = (string) ob_get_clean();
 
-    // A little-endian TIFF header and one IFD entry: tag 0x0112, SHORT, 1 value.
+    // A little-endian TIFF header and the IFD entries: tag 0x0112, SHORT, 1
+    // value, then a tag with format code 0, which doesn't exist.
     $tiff = 'II'.pack('v', 42).pack('V', 8)
-        .pack('v', 1).pack('vvV', 0x0112, 3, 1).pack('vv', $orientation, 0)
+        .pack('v', $withMalformedTag ? 2 : 1)
+        .pack('vvV', 0x0112, 3, 1).pack('vv', $orientation, 0)
+        .($withMalformedTag ? pack('vvV', 0x9999, 0, 1).pack('V', 0) : '')
         .pack('V', 0);
     $exif = "Exif\0\0".$tiff;
 
@@ -253,6 +257,16 @@ describe('upload', function () {
         '7, transversed' => [7, ['white', 'green', 'blue', 'red']],
         '8, turned right' => [8, ['green', 'white', 'red', 'blue']],
     ]);
+
+    it('turns a JPEG upright even when its EXIF makes PHP warn', function () {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('photo.jpg', quadrantJpeg(6, withMalformedTag: true))])
+            ->assertSessionHasNoErrors();
+
+        expect(avatarQuadrants(storedAvatar($user->refresh())))->toBe(['blue', 'red', 'white', 'green']);
+    });
 
     it('reports a server fault while re-encoding as an error, not as a bad image', function () {
         $user = User::factory()->create();

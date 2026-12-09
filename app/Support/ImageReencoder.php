@@ -110,7 +110,16 @@ class ImageReencoder
             return 1;
         }
 
-        $exif = $this->quietly(fn (): array|false => exif_read_data($path));
+        // Phone EXIF often has odd maker tags that make PHP warn while it
+        // still reads the rest, so ignore the warnings and keep the result.
+        set_error_handler(fn (): bool => true);
+
+        try {
+            $exif = exif_read_data($path, 'IFD0');
+        } finally {
+            restore_error_handler();
+        }
+
         $orientation = is_array($exif) ? ($exif['Orientation'] ?? 1) : 1;
 
         return is_int($orientation) && $orientation >= 1 && $orientation <= 8 ? $orientation : 1;
