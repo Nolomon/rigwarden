@@ -102,6 +102,7 @@ export default function ProfilePicture() {
                         <Form
                             {...AvatarController.destroy.form()}
                             options={{ preserveScroll: true }}
+                            onSuccess={() => setSizeError(undefined)}
                         >
                             {({ processing }) => (
                                 <Button

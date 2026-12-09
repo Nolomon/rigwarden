@@ -251,7 +251,17 @@ describe('upload', function () {
 
         $this->actingAs(User::factory()->create())
             ->post(route('avatar.update'), ['avatar' => $refused])
-            ->assertSessionHasErrors(['avatar' => 'The profile picture could not be uploaded. It must be at most 2 MB.']);
+            ->assertSessionHasErrors(['avatar' => 'The profile picture must be at most 2 MB.']);
+
+        expect(Storage::disk('local')->allFiles())->toBe([]);
+    });
+
+    it('asks to try again, without blaming the size, when an upload fails for another reason', function () {
+        $broken = new UploadedFile(sys_get_temp_dir().'/missing.png', 'me.png', null, UPLOAD_ERR_PARTIAL, true);
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('avatar.update'), ['avatar' => $broken])
+            ->assertSessionHasErrors(['avatar' => 'The profile picture could not be uploaded. Try again.']);
 
         expect(Storage::disk('local')->allFiles())->toBe([]);
     });
