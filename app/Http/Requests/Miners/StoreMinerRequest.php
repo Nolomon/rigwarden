@@ -51,7 +51,7 @@ class StoreMinerRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.unique' => 'You already have a miner with this name.',
+            'name.unique' => __('You already have a miner with this name.'),
         ];
     }
 
