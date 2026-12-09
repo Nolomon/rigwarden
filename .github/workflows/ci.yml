@@ -91,6 +91,28 @@ jobs:
           DB_PASSWORD: rigwarden
         run: php artisan test --compact
 
+  deploy-config:
+    name: Deploy config
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Shell scripts
+        run: shellcheck deploy/backup/rigwarden-backup.sh .github/scripts/*.sh
+
+      # Runs the nginx site config in a real nginx and checks the HTTPS
+      # redirect, the PHP whitelist and the request body limit.
+      - name: nginx
+        run: .github/scripts/check-nginx.sh
+
+      # Installs PHP on a fresh Ubuntu container with the README's commands
+      # and checks GD with WebP, EXIF, and the upload limits PHP-FPM applies.
+      - name: PHP
+        run: .github/scripts/check-php.sh
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest

@@ -1,0 +1,24 @@
+# Rigwarden backup: /etc/systemd/system/rigwarden-backup.service
+[Unit]
+Description=Encrypted off-site backup of Rigwarden
+Wants=network-online.target
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+User=rigwarden_backup
+Group=rigwarden_backup
+Environment=RIGWARDEN_BACKUP_REMOTE=offsite:rigwarden-backups
+ExecStart=/usr/local/bin/rigwarden-backup
+
+# The job only reads the app and writes to its own private /tmp.
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
