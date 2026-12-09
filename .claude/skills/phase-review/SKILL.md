@@ -42,6 +42,13 @@ A usage limit can stop you at any time, and a new reviewer will continue from wh
 5. **Plan:** compare `PLAN.md` at the base and the top, if the base has one. Report any requirement that was removed or weakened without a matching **Decision log** entry. For a change that has one, check that the code and tests match the new text. Then check every **Done when** item for this phase against the code, tests, and evidence. Also check the **Product decisions**. A ticked item without enough evidence is a finding. Then read each PR with `gh pr view <branch> --json title,body,baseRefName`. Check that its base is right and that its claims are true. Mark this step `failed` if you can't read a PR.
 6. **Verify:** merge duplicates, then try to disprove each finding in the code at the top of the stack. List disproved findings in one line each. Mark the rest **Confirmed** (reproduced, or shown with an exact code path) or **Unproven** (say what evidence is missing). Give each one a severity (**Blocker**, **Should fix**, or **Minor**) and the PR that introduced it.
 
+**Follow-up review.** If the stack output has a `follow-up range`, earlier complete reviews already covered the layers below it, so review only that range and keep it short. Replace steps 2 to 5 with these, and say in Status that this is a follow-up review:
+
+- **2.** Run `code-review` once with `high <follow-up range>`, not once per layer.
+- **3.** Don't run `security-review`, which can only review the whole phase. Step 4 covers security for the range instead.
+- **4.** Review only the follow-up range's diff yourself, following changed code into its callers, with the same checklist, security included.
+- **5.** Read only the new PRs with `gh pr view`, checking their bases and claims. Compare `PLAN.md` and `AGENTS.md` only if the range changes them, and check only the **Done when** items and decisions it touches.
+
 If a step fails for a reason that trying again won't fix, continue with the other review steps but don't start fixing. Write the final report as **Incomplete**, explain what Nour needs to do, then mark the state `complete` so it doesn't keep retrying. If it's a temporary failure, such as a usage limit, leave the state as `in-progress`.
 
 ## Sort
