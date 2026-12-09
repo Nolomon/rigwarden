@@ -321,14 +321,22 @@ Restore with the same `APP_KEY`, and test a restore regularly: a backup that has
 
 ## AI workflow
 
-**Tools.** I built this with [Claude Code](https://claude.com/claude-code), working from a written plan. `PLAN.md` holds the requirements, the product decisions and a checklist for each phase. `AGENTS.md` holds the rules the agent must follow: security rules, conventions, and how each phase becomes small stacked pull requests. [Laravel Boost](https://github.com/laravel/boost) gives the agent version-matched Laravel documentation and read-only access to the local database. Hooks in `.claude/` run Pint after every PHP edit and start a review when a phase's checklist is done. CI runs the same checks on every pull request.
+### Tools and setup
 
-Every phase ends with a review by a fresh agent that didn't write the code (`.claude/skills/phase-review`). It reads the whole phase, checks each pull request for bugs, tries to prove or disprove each finding with a test or a small probe, and fixes only clear-cut problems on its own branch. It writes a report for me to decide on. I also try the main flows by hand.
+I built Rigwarden with [Claude Code](https://claude.com/claude-code), working from a written plan:
 
-**Where the AI got it wrong: sideways phone photos, three times over.** The profile picture code decodes an upload and redraws it as a new WebP, so nothing in the original file survives. All its tests passed.
+- `PLAN.md` holds the requirements, the product decisions and a checklist for each phase.
+- `AGENTS.md` holds the rules the agent follows: security rules, conventions, and how each phase becomes small stacked pull requests.
+- [Laravel Boost](https://github.com/laravel/boost) gives the agent version-matched Laravel documentation and read-only access to the local database.
+- Hooks in `.claude/` run Pint after every PHP edit and start a review when a phase's checklist is done.
+- CI runs the same checks on every pull request.
 
-1. **The first version.** The phase review pointed out that phone cameras often store pixels sideways and add an EXIF tag that tells viewers to rotate. Re-encoding drops that tag, so a portrait photo would come out on its side. The tests never caught it because every test image was drawn by GD and had no EXIF at all. Fix: read the orientation and rotate before cropping ([#22](https://github.com/Nolomon/rigwarden/pull/22)), with a test that uploads a four-color JPEG in each of the 8 orientations and checks where each color lands.
-2. **The fix.** The next review found the fix was still wrong for real phones. It read the EXIF through the same helper that treated any PHP warning as a failure. Many phones write maker tags that make PHP warn while it still reads the orientation correctly. Laravel turns that warning into an exception, the helper reported "no EXIF", and the photo stayed sideways. The reviewer proved it with a probe: a JPEG with orientation 6 plus one tag with an illegal format code. Fix: ignore the warnings and keep what was read ([#36](https://github.com/Nolomon/rigwarden/pull/36)), with that probe JPEG as a test.
-3. **The same mistake in decoding.** The first review had also flagged the pattern in decoding itself. PHP's bundled GD reports libpng warnings, such as the one for the sRGB profile Photoshop embeds in PNGs, as PHP warnings, so those PNGs would be refused as "not an image". It couldn't be reproduced here, because this machine's GD prints those warnings to stderr instead, so at first it was left as a check for the server. A later review argued it was an app bug that needed its own test ([#37](https://github.com/Nolomon/rigwarden/pull/37)). Fix: one helper that ignores warnings and lets the result decide, plus tests that upload a PNG with an sRGB profile and fake a warning from the decoder ([#39](https://github.com/Nolomon/rigwarden/pull/39)).
+Each phase ends with a review by a fresh agent that didn't write the code (`.claude/skills/phase-review`). It reads the whole phase, checks each pull request for bugs, and tries to prove or disprove each finding with a test or a small probe. It fixes only clear-cut problems, on its own branch, and writes a report for me to decide on. I also try the main flows by hand.
 
-**What I took from it.** The AI wrote code and tests that agreed with each other, because both came from the same assumption that images are clean. A test can't catch an assumption it shares with the code. What caught it each time was a second agent with fresh context reviewing the work, and probes built from the messy files real users have. I now ask for a test made from the real-world case whenever a bug like this comes up, not just a fix.
+### Where the AI got it wrong
+
+The AI wrote the nginx config (`deploy/nginx/rigwarden.conf`) with `http2 on;` to turn on HTTP/2. CI ran it in a real nginx and all 12 checks passed. But CI used Docker's `nginx:stable` image, while this README installs Ubuntu's own nginx. Ubuntu 24.04 ships nginx 1.24, and `http2 on;` only exists from 1.25.1, so on the server this README describes, nginx would have refused to start.
+
+### How I caught it
+
+The phase review agent, which hadn't written the config, checked the directive against the nginx version Ubuntu ships and flagged it. The fix ([#46](https://github.com/Nolomon/rigwarden/pull/46)) switches to `listen 443 ssl http2;`, which both versions accept. CI now installs Ubuntu 24.04's own nginx, so it tests the same nginx the README installs.
