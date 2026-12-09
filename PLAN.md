@@ -33,7 +33,7 @@ Don't change these without asking.
 
 - [x] `AGENTS.md`, `.claude/` (settings, plugins, phase gate, phase review), and Laravel Boost's MCP server and skills are committed and work.
 - [x] CI runs formatting, linting, TypeScript, Larastan, and the test suite on SQLite and PostgreSQL, plus `composer audit` and `npm audit`, and passes.
-- [x] Production hardening is in place and tested: security headers, strict passwords, HTTPS-only cookies and redirects in production, and strict Eloquent models.
+- [x] Production hardening is in place and tested: security headers, strict passwords, HTTPS-only cookies and generated URLs in production (the HTTP-to-HTTPS redirect is nginx's job, in Phase 3), and strict Eloquent models.
 - [x] Registration, sign-in, and TOTP 2FA (enable, confirm, challenge, recovery codes) work and are covered by feature tests.
 - [x] The app has its own name, logo, theme, landing page, and app shell, and looks finished in dark and light mode on desktop and mobile.
 
@@ -64,6 +64,7 @@ Don't change these without asking.
 
 - [ ] Part 2: every problem in the given code is listed with its effect, and the fixed version matches the app's real controllers.
 - [ ] Part 3: the README explains setup, 2FA, and how to deploy on a fresh Ubuntu server (web server, PHP, SSL, firewall) with backups the web server can't read or delete, and `deploy/` holds the matching config.
+- [ ] nginx answers plain HTTP with a 301 redirect to HTTPS (nothing else is served over HTTP), and the README shows how to check it.
 - [ ] Part 4: the README names the AI tools used and gives at least one real example where the AI was wrong and how it was caught, taken from this build.
 - [ ] The repo has been checked for secrets and private data and is ready to go public.
 
