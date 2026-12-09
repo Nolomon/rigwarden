@@ -108,7 +108,7 @@ jobs:
       - name: nginx
         run: .github/scripts/check-nginx.sh
 
-      # Installs PHP on a fresh Ubuntu container with the README's commands
+      # Installs PHP 8.6 on a fresh Ubuntu 24.04 container
       # and checks GD with WebP, EXIF, and the upload limits PHP-FPM applies.
       - name: PHP
         run: .github/scripts/check-php.sh
