@@ -66,8 +66,8 @@ Don't change these without asking, and record each change in the **Decision log*
 - [ ] Part 2: every problem in the given code is listed with its effect, and the fixed version matches the app's real controllers.
 - [ ] Part 3: the README explains setup, 2FA, and how to deploy on a fresh Ubuntu server (web server, PHP, SSL, firewall) with backups the web server can't read or delete, and `deploy/` holds the matching config.
 - [ ] nginx answers plain HTTP with a 301 redirect to HTTPS (nothing else is served over HTTP), and the README shows how to check it.
-- [ ] Avatar uploads up to the app's 2 MB limit reach Laravel: nginx `client_max_body_size` and PHP `upload_max_filesize`/`post_max_size` are set a little above it, a larger file gets a message that names the 2 MB limit, and the server has PHP's `gd` (with WebP) and `exif` extensions.
-- [ ] A PNG exported from Photoshop (with an embedded sRGB color profile) uploads as an avatar with the PHP packages the README installs; if it doesn't, image decoding stops treating libpng warnings as failures.
+- [ ] Avatar uploads up to the app's 2 MB limit reach Laravel: PHP's `upload_max_filesize` is above 2 MB, `post_max_size` is above that, and nginx's `client_max_body_size` is at least `post_max_size`. The server has PHP's `gd` (with WebP) and `exif` extensions. A file over 2 MB gets a message that names the limit before it's uploaded, so nginx's own error page never shows.
+- [ ] A PNG with an embedded sRGB color profile, as Photoshop exports, uploads as an avatar, and a feature test uploads such a file. If PHP's image decoder only warns about the profile, the app keeps the image instead of rejecting it.
 - [ ] Part 4: the README names the AI tools used and gives at least one real example where the AI was wrong and how it was caught, taken from this build.
 - [ ] The repo has been checked for secrets and private data and is ready to go public.
 
@@ -80,6 +80,7 @@ Don't change these without asking, and record each change in the **Decision log*
 
 Changes to the requirements or product decisions after they were first written, newest first, each one asked for by Nour. Clarifications aren't logged.
 
+- **2026-12-09: Phase 3's avatar upload items can now be met as written** ([#37](https://github.com/Nolomon/rigwarden/pull/37)). nginx refuses a file far over 2 MB before the app sees it, so the browser now checks the size first, and the item gives the order of the server limits. The Photoshop PNG failure comes from the app treating decoder warnings as errors, so it's now an app fix with a feature test instead of a server check.
 - **2026-12-09: Recovery codes are shown once** ([#32](https://github.com/Nolomon/rigwarden/pull/32)). They were viewable again after a password re-check. Now they're shown only right after 2FA is confirmed or new codes are made, the app shows how many are left, and a used code is removed instead of swapped for one the user never saw. Asked for by Nour after trying the app.
 - **2026-12-09: Phase 3 checks avatar uploads on the server** ([#23](https://github.com/Nolomon/rigwarden/pull/23)). Two **Done when** items: nginx and PHP accept uploads up to the app's 2 MB limit and the server has `gd` and `exif`, and a Photoshop PNG uploads with the PHP packages the README installs. Both depend on server config, which Phase 3 writes. Answers Phase 2 review findings D3 and D4.
 - **2026-12-09: Deleting an account deletes its pool-change history** ([#21](https://github.com/Nolomon/rigwarden/pull/21)). Audit rows stay append-only, except that deleting an account deletes the user's miners and their audit rows by database cascade, so the owner's data leaves with the owner. Answers Phase 2 review finding D1.
