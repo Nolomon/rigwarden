@@ -27,6 +27,10 @@ export default defineConfig({
         }),
     ]),
     server: {
+        // A name, not an address: on macOS Vite would otherwise advertise
+        // http://[::1]:5173, and browsers reject IPv6 addresses as CSP sources,
+        // which blocks hot reload and dev styles.
+        host: 'localhost',
         watch: {
             ignored: [
                 '**/.agents/**',
