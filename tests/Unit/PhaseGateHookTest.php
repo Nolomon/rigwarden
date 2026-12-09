@@ -3,7 +3,7 @@
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
-test('the phase gate stops blocking after four attempts when the review can\'t start', function () {
+test('the phase gate stops blocking after four attempts when the review can\'t start, and says so once', function () {
     $project = dirname(__DIR__, 2);
     $root = sys_get_temp_dir().'/phase-gate-'.bin2hex(random_bytes(6));
     $work = "{$root}/work";
@@ -28,7 +28,7 @@ test('the phase gate stops blocking after four attempts when the review can\'t s
         scratchGit($work, 'switch', '--quiet', '-c', 'phase1/01-first');
         scratchGit($work, 'commit', '--quiet', '--allow-empty', '-m', 'first');
 
-        $outputs = collect(range(1, 5))->map(function () use ($work) {
+        $outputs = collect(range(1, 6))->map(function () use ($work) {
             $hook = new Process(['node', '.claude/hooks/phase-gate.mjs'], $work, scratchGitEnvironment());
             $hook->setInput('{"session_id":"test-session"}')->mustRun();
 
@@ -37,8 +37,9 @@ test('the phase gate stops blocking after four attempts when the review can\'t s
 
         expect($outputs->take(4)->pluck('decision')->all())->toBe(['block', 'block', 'block', 'block'])
             ->and($outputs->first()['reason'])->toContain("its review can't start")
-            ->and($outputs->last())->not->toHaveKey('decision')
-            ->and($outputs->last()['systemMessage'])->toContain('after 4 attempts');
+            ->and($outputs->get(4))->not->toHaveKey('decision')
+            ->and($outputs->get(4)['systemMessage'])->toContain('after 4 attempts')
+            ->and($outputs->get(5))->toBeNull();
     } finally {
         $files->deleteDirectory($root);
     }
