@@ -23,6 +23,20 @@ it('compares against the stored pool, not a stale copy of the miner', function (
     expect(PoolChange::query()->sole()->old_pool_url)->toBe('stratum+tcp://other.example.com:3333');
 });
 
+it('saves the new pool even when a stale copy of the miner already shows it', function () {
+    $miner = Miner::factory()->create(['pool_url' => 'stratum+tcp://pool.example.com:3333']);
+    $staleCopy = Miner::query()->findOrFail($miner->id);
+    Miner::query()->whereKey($miner->id)->update(['pool_url' => 'stratum+tcp://other.example.com:3333']);
+
+    $changed = app(ChangeMinerPool::class)->handle($staleCopy, 'stratum+tcp://pool.example.com:3333', $miner->user, '203.0.113.1', null);
+
+    expect($changed)->toBeTrue()
+        ->and($miner->fresh()->pool_url)->toBe('stratum+tcp://pool.example.com:3333')
+        ->and(PoolChange::query()->sole())
+        ->old_pool_url->toBe('stratum+tcp://other.example.com:3333')
+        ->new_pool_url->toBe('stratum+tcp://pool.example.com:3333');
+});
+
 it('truncates a user agent to the column length', function () {
     $miner = Miner::factory()->create();
 

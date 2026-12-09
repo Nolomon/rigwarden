@@ -33,6 +33,11 @@ class ChangeMinerPool
                 if ($oldPoolUrl === $poolUrl) {
                     return false;
                 }
+
+                // Start from the stored pool, so save() writes the new one
+                // even when the caller's copy of the miner is stale.
+                $miner->pool_url = $oldPoolUrl;
+                $miner->syncOriginalAttribute('pool_url');
             }
 
             $miner->pool_url = $poolUrl;
