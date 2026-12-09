@@ -71,6 +71,11 @@ function quadrantJpeg(int $orientation, bool $withMalformedTag = false): string
  * saves one. The profile is a minimal ICC v2 display profile built here
  * (sRGB primaries, D50 white, a 2.2 gamma curve) rather than a copy of a
  * vendor's profile file.
+ *
+ * libpng only warns about profiles it knows by checksum, so this one covers
+ * reading the chunk, not the warning. useDecoderThatWarns() covers that.
+ *
+ * The iCCP chunk goes right after the 8-byte signature and 25-byte IHDR.
  */
 function srgbProfilePng(): string
 {
@@ -113,8 +118,27 @@ function srgbProfilePng(): string
     $iccp = "ICC profile\0\0".gzcompress($header.$table.$data);
     $png = imageBytes('png', 80, 50);
 
-    // The iCCP chunk goes right after the 8-byte signature and 25-byte IHDR.
     return substr($png, 0, 33).pack('N', strlen($iccp)).'iCCP'.$iccp.pack('N', crc32('iCCP'.$iccp)).substr($png, 33);
+}
+
+/**
+ * Make the avatar re-encoder's decoder raise a warning and still return the
+ * image, as PHP's bundled GD does for libpng and libjpeg warnings. The GD
+ * build running the tests may never pass those warnings on to PHP.
+ */
+function useDecoderThatWarns(string $warning): void
+{
+    app()->instance(ImageReencoder::class, new class($warning) extends ImageReencoder
+    {
+        public function __construct(private string $warning) {}
+
+        protected function decode(string $bytes): GdImage|false
+        {
+            trigger_error($this->warning, E_USER_WARNING);
+
+            return parent::decode($bytes);
+        }
+    });
 }
 
 /**
@@ -247,19 +271,8 @@ describe('upload', function () {
         expect([$info[0], $info[1], $info['mime']])->toBe([512, 512, 'image/webp']);
     });
 
-    it('keeps an image that PHP\'s decoder only warns about', function () {
-        // PHP's bundled GD passes libpng's warnings on as PHP warnings, which
-        // Laravel turns into exceptions. The GD build running the tests may
-        // not, so the decoder here warns the way the bundled one does.
-        $this->app->instance(ImageReencoder::class, new class extends ImageReencoder
-        {
-            protected function decode(string $bytes): GdImage|false
-            {
-                trigger_error('imagecreatefromstring(): gd-png: libpng warning: iCCP: known incorrect sRGB profile', E_USER_WARNING);
-
-                return parent::decode($bytes);
-            }
-        });
+    it('keeps an image whose decoder only warns about its color profile', function () {
+        useDecoderThatWarns('imagecreatefromstring(): gd-png: libpng warning: iCCP: known incorrect sRGB profile');
         $user = User::factory()->create();
 
         $this->actingAs($user)
@@ -274,6 +287,18 @@ describe('upload', function () {
         $this->actingAs(User::factory()->create())
             ->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('wide.png', imageBytes('png', 4097, 1))])
             ->assertSessionHasErrors(['avatar' => 'The profile picture must be at most 4096 pixels wide and high.']);
+    });
+
+    it('rejects an image the decoder warns is damaged, such as a truncated JPEG', function () {
+        useDecoderThatWarns('imagecreatefromstring(): gd-jpeg, libjpeg: recoverable error: Premature end of JPEG file');
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('cut-off.jpg', imageBytes('jpeg'))])
+            ->assertSessionHasErrors(['avatar' => 'The profile picture could not be read as an image.']);
+
+        expect($user->refresh()->avatar_path)->toBeNull()
+            ->and(Storage::disk('local')->allFiles())->toBe([]);
     });
 
     it('rejects an image whose header is valid but whose data is not', function () {
