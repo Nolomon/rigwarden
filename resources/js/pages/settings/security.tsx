@@ -1,6 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
 import { useRef } from 'react';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
+import ConfirmPasswordForm from '@/components/confirm-password-form';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordHint from '@/components/password-hint';
@@ -14,21 +15,43 @@ import type { Props as ManageTwoFactorProps } from '@/components/manage-two-fact
 import ManageTwoFactor from '@/components/manage-two-factor';
 
 // oxfmt-ignore
-type Props = {
-    passwordRules: string;
-} & ManagePasskeysProps &
-    ManageTwoFactorProps;
+type Props =
+    | { passwordConfirmed: false }
+    | ({
+          passwordConfirmed: true;
+          passwordRules: string;
+      } & ManagePasskeysProps &
+          ManageTwoFactorProps);
 
 export default function Security(props: Props) {
-    const passwordInput = useRef<HTMLInputElement>(null);
-    const currentPasswordInput = useRef<HTMLInputElement>(null);
-
     return (
         <>
             <Head title="Security settings" />
 
             <h1 className="sr-only">Security settings</h1>
 
+            {props.passwordConfirmed ? (
+                <SecuritySettings {...props} />
+            ) : (
+                <div className="max-w-sm space-y-6">
+                    <Heading
+                        variant="small"
+                        title="Confirm it's you"
+                        description="Enter your password to manage your password, two-factor authentication, and passkeys."
+                    />
+                    <ConfirmPasswordForm />
+                </div>
+            )}
+        </>
+    );
+}
+
+function SecuritySettings(props: Extract<Props, { passwordConfirmed: true }>) {
+    const passwordInput = useRef<HTMLInputElement>(null);
+    const currentPasswordInput = useRef<HTMLInputElement>(null);
+
+    return (
+        <>
             <div className="space-y-6">
                 <Heading
                     variant="small"
