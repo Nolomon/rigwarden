@@ -246,7 +246,7 @@ curl -sI https://rigwarden.example.com/login | grep -iE '^(HTTP|strict-transport
 curl -s -o /dev/null -w '%{http_code}\n' https://rigwarden.example.com/storage/test.php   # 404
 
 # The upload limits, in order: 2 MB in the app < upload_max_filesize < post_max_size <= client_max_body_size.
-sudo php-fpm8.6 -i | grep -E '^(upload_max_filesize|post_max_size) '
+sudo php-fpm8.6 -i | sed 's/<[^>]*>/ /g' | grep -E '^ *(upload_max_filesize|post_max_size) '   # 3M and 4M
 sudo nginx -T 2>/dev/null | grep client_max_body_size
 
 sudo ufw status verbose
