@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
-# Runs deploy/nginx/rigwarden.conf in a real nginx (Docker) and checks what
+# Runs deploy/nginx/rigwarden.conf in Ubuntu 24.04's own nginx, the one the
+# README installs, in a Docker container, and checks what
 # the README promises: plain HTTP only ever answers with a 301 to HTTPS, other
 # host names get no TLS, only index.php would reach PHP, and request bodies up
 # to post_max_size get through while larger ones are refused.
@@ -32,19 +33,40 @@ echo 'User-agent: *' >"$work/public/robots.txt"
 echo 'challenge' >"$work/letsencrypt/.well-known/acme-challenge/token"
 
 volumes=(
-    -v "$root/deploy/nginx/rigwarden.conf:/etc/nginx/conf.d/default.conf:ro"
+    -v "$root/deploy/nginx/rigwarden.conf:/etc/nginx/sites-enabled/rigwarden:ro"
     -v "$work/live:/etc/letsencrypt/live:ro"
     -v "$work/public:/var/www/rigwarden/public:ro"
     -v "$work/letsencrypt:/var/www/letsencrypt:ro"
 )
 
-docker run --rm "${volumes[@]}" nginx:stable nginx -t -q
-docker run -d --name "$container" -p 127.0.0.1:8080:80 -p 127.0.0.1:8443:443 "${volumes[@]}" nginx:stable >/dev/null
+# Install nginx as the README does, replace the default site, check the
+# config, and run nginx in the foreground.
+docker run -d --name "$container" -p 127.0.0.1:8080:80 -p 127.0.0.1:8443:443 "${volumes[@]}" ubuntu:24.04 bash -euo pipefail -c '
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq
+    apt-get install -y -qq nginx >/dev/null
+    rm /etc/nginx/sites-enabled/default
+    nginx -v
+    nginx -t
+    exec nginx -g "daemon off;"
+' >/dev/null
 
-for _ in $(seq 1 30); do
-    curl -s -o /dev/null http://127.0.0.1:8080/ && break
+ready=no
+for _ in $(seq 1 120); do
+    if curl -s -o /dev/null http://127.0.0.1:8080/; then
+        ready=yes
+        break
+    fi
     sleep 1
 done
+
+if [[ $ready == no ]]; then
+    echo 'FAIL: nginx did not start'
+    docker logs "$container" 2>&1 | tail -20
+    exit 1
+fi
+
+docker logs "$container" 2>&1 | grep -E '^nginx version|syntax is ok|test is successful'
 
 https=(--insecure --resolve "$host:8443:127.0.0.1")
 

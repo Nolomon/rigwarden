@@ -69,9 +69,9 @@ Register it as an alias in `bootstrap/app.php`, add it to the `auth` groups in `
 
 ## Deploying to a fresh Ubuntu server
 
-**In short:** one Ubuntu LTS server runs nginx, PHP 8.6-FPM and PostgreSQL. UFW allows only SSH, HTTP and HTTPS. nginx answers plain HTTP with a 301 to HTTPS, serves TLS certificates from Let's Encrypt, and passes only `index.php` to PHP. The app's code belongs to a deploy user, and PHP can write only to `storage/` and `bootstrap/cache/`. Every night a separate system user dumps the database and the uploaded pictures, encrypts them to a public key, and uploads them to object storage with object lock, using credentials that can only add files. The private key that decrypts them is kept off the server. So someone who takes over the web server can't read the backups, because they are encrypted, and can't delete or overwrite them, because the credentials can't and the bucket's object lock won't let anyone.
+**In short:** one Ubuntu 24.04 LTS server runs nginx, PHP 8.6-FPM and PostgreSQL. UFW allows only SSH, HTTP and HTTPS. nginx answers plain HTTP with a 301 to HTTPS, serves TLS certificates from Let's Encrypt, and passes only `index.php` to PHP. The app's code belongs to a deploy user, and PHP can write only to `storage/` and `bootstrap/cache/`. Every night a separate system user dumps the database and the uploaded pictures, encrypts them to a public key, and uploads them to object storage with object lock, using credentials that can only add files. The private key that decrypts them is kept off the server. So someone who takes over the web server can't read the backups, because they are encrypted, and can't delete or overwrite them, because the credentials can't and the bucket's object lock won't let anyone.
 
-The config files are in [`deploy/`](deploy). The steps below use `rigwarden.example.com`: replace it with the real host name, in `deploy/nginx/rigwarden.conf` too.
+The config files are in [`deploy/`](deploy). The steps are for Ubuntu 24.04 LTS, which CI uses to check them. The steps below use `rigwarden.example.com`: replace it with the real host name, in `deploy/nginx/rigwarden.conf` too.
 
 ### 1. Base system and firewall
 
@@ -253,7 +253,7 @@ sudo nginx -T 2>/dev/null | grep client_max_body_size
 sudo ufw status verbose
 ```
 
-CI checks this config on every push. `.github/scripts/check-nginx.sh` runs `deploy/nginx/rigwarden.conf` in a real nginx and makes the same requests. `.github/scripts/check-php.sh` installs PHP on a fresh Ubuntu 24.04 container with the commands from step 2, adds `99-rigwarden.ini`, and checks GD with WebP, EXIF and PHP-FPM's limits. `tests/Unit/DeployConfigTest.php` checks that the upload limits stay in order.
+CI checks this config on every push. `.github/scripts/check-nginx.sh` installs Ubuntu 24.04's own nginx in a container, runs `deploy/nginx/rigwarden.conf` in it, and makes the same requests. `.github/scripts/check-php.sh` installs PHP on a fresh Ubuntu 24.04 container with the commands from step 2, adds `99-rigwarden.ini`, and checks GD with WebP, EXIF and PHP-FPM's limits. `tests/Unit/DeployConfigTest.php` checks that the upload limits stay in order.
 
 ### 7. Backups the web server can't read or delete
 
