@@ -2,6 +2,7 @@
 
 namespace App\Actions\Users;
 
+use App\Exceptions\UnreadableImage;
 use App\Models\User;
 use App\Support\ImageReencoder;
 use Illuminate\Http\UploadedFile;
@@ -19,13 +20,13 @@ class UpdateUserAvatar
      * random name on the private disk, and delete the one it replaces.
      *
      * @throws ValidationException when the image can't be decoded
-     * @throws RuntimeException when the new file can't be written
+     * @throws RuntimeException when the server can't re-encode or store it
      */
     public function handle(User $user, UploadedFile $upload): void
     {
         try {
             $webp = $this->reencoder->toSquareWebp($upload->getRealPath());
-        } catch (RuntimeException) {
+        } catch (UnreadableImage) {
             throw ValidationException::withMessages([
                 'avatar' => __('The profile picture could not be read as an image.'),
             ]);

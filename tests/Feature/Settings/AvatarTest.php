@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Support\ImageReencoder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -247,6 +248,21 @@ describe('upload', function () {
         '7, transversed' => [7, ['white', 'green', 'blue', 'red']],
         '8, turned right' => [8, ['green', 'white', 'red', 'blue']],
     ]);
+
+    it('reports a server fault while re-encoding as an error, not as a bad image', function () {
+        $user = User::factory()->create();
+        $this->mock(ImageReencoder::class)
+            ->shouldReceive('toSquareWebp')
+            ->andThrow(new RuntimeException('Could not allocate the output image.'));
+
+        $this->actingAs($user)
+            ->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('a.png', imageBytes('png'))])
+            ->assertServerError()
+            ->assertSessionDoesntHaveErrors();
+
+        expect($user->refresh()->avatar_path)->toBeNull()
+            ->and(Storage::disk('local')->allFiles())->toBe([]);
+    });
 
     it('sends guests to the login page', function () {
         $this->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('a.png', imageBytes('png'))])
