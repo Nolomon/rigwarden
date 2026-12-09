@@ -16,8 +16,26 @@ class AvatarUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Kilobytes: 2 MB, the same as PHP's default upload limit.
+            // Kilobytes: 2 MB. The browser checks the same limit before
+            // uploading, and the server's limits sit above it (deploy/).
             'avatar' => ['required', 'file', 'max:2048', new AvatarImage],
+        ];
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * PHP refuses a file over its own upload limit before validation runs,
+     * which Laravel reports as "uploaded". Size is by far the likeliest
+     * cause, so both messages name the limit.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'avatar.max' => 'The :attribute must be at most 2 MB.',
+            'avatar.uploaded' => 'The :attribute could not be uploaded. It must be at most 2 MB.',
         ];
     }
 
