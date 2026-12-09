@@ -153,6 +153,23 @@ describe('upload', function () {
         storedAvatar($user);
     });
 
+    it('keeps the current picture when the new one can\'t be stored', function () {
+        $user = User::factory()->create();
+        $this->actingAs($user)->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('a.png', imageBytes('png'))]);
+        $current = $user->refresh()->avatar_path;
+
+        $disk = Mockery::mock(Storage::disk('local'))->makePartial();
+        $disk->shouldReceive('put')->andReturnFalse();
+        Storage::set('local', $disk);
+
+        $this->actingAs($user)
+            ->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('b.png', imageBytes('png'))])
+            ->assertServerError();
+
+        expect($user->refresh()->avatar_path)->toBe($current);
+        storedAvatar($user);
+    });
+
     it('limits uploads to 10 a minute', function () {
         $user = User::factory()->create();
 

@@ -19,6 +19,7 @@ class UpdateUserAvatar
      * random name on the private disk, and delete the one it replaces.
      *
      * @throws ValidationException when the image can't be decoded
+     * @throws RuntimeException when the new file can't be written
      */
     public function handle(User $user, UploadedFile $upload): void
     {
@@ -31,7 +32,12 @@ class UpdateUserAvatar
         }
 
         $path = 'avatars/'.Str::random(40).'.webp';
-        Storage::disk('local')->put($path, $webp);
+
+        // The disk doesn't throw, so a failed write must stop here, before
+        // the user points at a missing file and loses the current one.
+        if (! Storage::disk('local')->put($path, $webp)) {
+            throw new RuntimeException('The profile picture could not be stored.');
+        }
 
         $previous = $user->avatar_path;
         $user->avatar_path = $path;
