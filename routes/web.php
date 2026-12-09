@@ -1,11 +1,21 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MinerController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('miners', [MinerController::class, 'index'])->name('miners.index');
+    Route::get('miners/create', [MinerController::class, 'create'])->name('miners.create');
+    Route::post('miners', [MinerController::class, 'store'])->name('miners.store');
+    Route::get('miners/{miner}', [MinerController::class, 'show'])
+        ->whereNumber('miner')
+        ->can('view', 'miner')
+        ->name('miners.show');
 });
 
 require __DIR__.'/settings.php';
