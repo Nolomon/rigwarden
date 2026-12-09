@@ -89,14 +89,11 @@ class AppServiceProvider extends ServiceProvider
 
         URL::forceHttps(app()->isProduction());
 
-        Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
-                ->mixedCase()
-                ->letters()
-                ->numbers()
-                ->symbols()
-                ->uncompromised()
-            : null,
-        );
+        Password::defaults(function (): Password {
+            $password = Password::min(12)->mixedCase()->letters()->numbers()->symbols();
+
+            // The breach check calls an outside service, so only production runs it.
+            return app()->isProduction() ? $password->uncompromised() : $password;
+        });
     }
 }
