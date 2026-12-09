@@ -38,6 +38,53 @@ function polyglotJpeg(): string
 }
 
 /**
+ * An 80 by 80 JPEG with red, green, blue and white quadrants (top left, top
+ * right, bottom left, bottom right) and an EXIF Orientation tag.
+ */
+function quadrantJpeg(int $orientation): string
+{
+    $image = imagecreatetruecolor(80, 80);
+    foreach ([[0, 0, [255, 0, 0]], [40, 0, [0, 255, 0]], [0, 40, [0, 0, 255]], [40, 40, [255, 255, 255]]] as [$x, $y, $rgb]) {
+        imagefilledrectangle($image, $x, $y, $x + 39, $y + 39, (int) imagecolorallocate($image, ...$rgb));
+    }
+
+    ob_start();
+    imagejpeg($image, null, 95);
+    $jpeg = (string) ob_get_clean();
+
+    // A little-endian TIFF header and one IFD entry: tag 0x0112, SHORT, 1 value.
+    $tiff = 'II'.pack('v', 42).pack('V', 8)
+        .pack('v', 1).pack('vvV', 0x0112, 3, 1).pack('vv', $orientation, 0)
+        .pack('V', 0);
+    $exif = "Exif\0\0".$tiff;
+
+    return substr($jpeg, 0, 2)."\xFF\xE1".pack('n', strlen($exif) + 2).$exif.substr($jpeg, 2);
+}
+
+/**
+ * The color names at the centers of the stored avatar's four quadrants:
+ * top left, top right, bottom left, bottom right.
+ *
+ * @return list<string>
+ */
+function avatarQuadrants(string $webp): array
+{
+    $image = imagecreatefromstring($webp);
+
+    return array_map(function (array $point) use ($image): string {
+        $rgb = imagecolorat($image, ...$point);
+        [$red, $green, $blue] = [($rgb >> 16) & 0xFF, ($rgb >> 8) & 0xFF, $rgb & 0xFF];
+
+        return match (true) {
+            min($red, $green, $blue) > 200 => 'white',
+            $red > $green && $red > $blue => 'red',
+            $green > $blue => 'green',
+            default => 'blue',
+        };
+    }, [[128, 128], [384, 128], [128, 384], [384, 384]]);
+}
+
+/**
  * The only file on the fake private disk, which must be the user's avatar.
  */
 function storedAvatar(User $user): string
@@ -181,6 +228,25 @@ describe('upload', function () {
             ->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('a.png', imageBytes('png'))])
             ->assertTooManyRequests();
     });
+
+    it('turns a JPEG upright using its EXIF orientation', function (int $orientation, array $quadrants) {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('photo.jpg', quadrantJpeg($orientation))])
+            ->assertSessionHasNoErrors();
+
+        expect(avatarQuadrants(storedAvatar($user->refresh())))->toBe($quadrants);
+    })->with([
+        '1, as stored' => [1, ['red', 'green', 'blue', 'white']],
+        '2, mirrored' => [2, ['green', 'red', 'white', 'blue']],
+        '3, upside down' => [3, ['white', 'blue', 'green', 'red']],
+        '4, flipped' => [4, ['blue', 'white', 'red', 'green']],
+        '5, transposed' => [5, ['red', 'blue', 'green', 'white']],
+        '6, turned left' => [6, ['blue', 'red', 'white', 'green']],
+        '7, transversed' => [7, ['white', 'green', 'blue', 'red']],
+        '8, turned right' => [8, ['green', 'white', 'red', 'blue']],
+    ]);
 
     it('sends guests to the login page', function () {
         $this->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('a.png', imageBytes('png'))])
