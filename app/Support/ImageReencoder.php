@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Exceptions\UnreadableImage;
-use ErrorException;
 use GdImage;
 use RuntimeException;
 
@@ -32,7 +31,7 @@ class ImageReencoder
      */
     public function problemWith(string $path): ?string
     {
-        $info = $this->quietly(fn (): array|false => getimagesize($path));
+        $info = $this->ignoringWarnings(fn (): array|false => getimagesize($path));
 
         if ($info === false || ! in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
             return 'The :attribute must be a JPEG, PNG, or WebP image.';
@@ -59,7 +58,7 @@ class ImageReencoder
         }
 
         $bytes = (string) file_get_contents($path);
-        $source = $this->quietly(fn (): GdImage|false => imagecreatefromstring($bytes));
+        $source = $this->ignoringWarnings(fn (): GdImage|false => $this->decode($bytes));
 
         if ($source === false) {
             throw new UnreadableImage('The image could not be decoded.');
@@ -111,15 +110,8 @@ class ImageReencoder
         }
 
         // Phone EXIF often has odd maker tags that make PHP warn while it
-        // still reads the rest, so ignore the warnings and keep the result.
-        set_error_handler(fn (): bool => true);
-
-        try {
-            $exif = exif_read_data($path, 'IFD0');
-        } finally {
-            restore_error_handler();
-        }
-
+        // still reads the rest.
+        $exif = $this->ignoringWarnings(fn (): array|false => exif_read_data($path, 'IFD0'));
         $orientation = is_array($exif) ? ($exif['Orientation'] ?? 1) : 1;
 
         return is_int($orientation) && $orientation >= 1 && $orientation <= 8 ? $orientation : 1;
@@ -154,20 +146,38 @@ class ImageReencoder
     }
 
     /**
-     * Run a GD call whose warnings Laravel would otherwise turn into
-     * exceptions, and treat any warning as a failure.
+     * Decode the image bytes with GD.
+     *
+     * Its own method so tests can make it warn the way PHP's bundled GD
+     * does: the GD build running the tests may never warn at all.
+     */
+    protected function decode(string $bytes): GdImage|false
+    {
+        return imagecreatefromstring($bytes);
+    }
+
+    /**
+     * Run an image call, ignoring the warnings Laravel would otherwise turn
+     * into exceptions, and let its result alone decide.
+     *
+     * Image libraries warn about things they recover from, such as the sRGB
+     * color profile Photoshop embeds in PNGs, which libpng calls "known
+     * incorrect". Whether that reaches PHP depends on how GD was built, so a
+     * warning must never reject an image the call still returned.
      *
      * @template T
      *
-     * @param  callable(): (T|false)  $call
-     * @return T|false
+     * @param  callable(): T  $call
+     * @return T
      */
-    private function quietly(callable $call): mixed
+    private function ignoringWarnings(callable $call): mixed
     {
+        set_error_handler(fn (): bool => true);
+
         try {
             return $call();
-        } catch (ErrorException) {
-            return false;
+        } finally {
+            restore_error_handler();
         }
     }
 }

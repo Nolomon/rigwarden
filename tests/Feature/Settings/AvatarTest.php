@@ -67,6 +67,57 @@ function quadrantJpeg(int $orientation, bool $withMalformedTag = false): string
 }
 
 /**
+ * A PNG carrying an sRGB ICC color profile in an iCCP chunk, as Photoshop
+ * saves one. The profile is a minimal ICC v2 display profile built here
+ * (sRGB primaries, D50 white, a 2.2 gamma curve) rather than a copy of a
+ * vendor's profile file.
+ */
+function srgbProfilePng(): string
+{
+    $tag = function (string $type, string $body): string {
+        $tag = $type."\0\0\0\0".$body;
+
+        return $tag.str_repeat("\0", (4 - strlen($tag) % 4) % 4);
+    };
+    $xyz = fn (float ...$values): string => implode('', array_map(
+        fn (float $value): string => pack('N', ((int) round($value * 65536)) & 0xFFFFFFFF),
+        $values,
+    ));
+
+    $name = 'sRGB IEC61966-2.1';
+    $curve = $tag('curv', pack('Nn', 1, 0x0233));
+    $tags = [
+        'desc' => $tag('desc', pack('N', strlen($name) + 1).$name."\0".pack('NNnC', 0, 0, 0, 0).str_repeat("\0", 67)),
+        'cprt' => $tag('text', "Test data\0"),
+        'wtpt' => $tag('XYZ ', $xyz(0.9642, 1.0, 0.8249)),
+        'rXYZ' => $tag('XYZ ', $xyz(0.4361, 0.2225, 0.0139)),
+        'gXYZ' => $tag('XYZ ', $xyz(0.3851, 0.7169, 0.0971)),
+        'bXYZ' => $tag('XYZ ', $xyz(0.1431, 0.0606, 0.7141)),
+        'rTRC' => $curve,
+        'gTRC' => $curve,
+        'bTRC' => $curve,
+    ];
+
+    $dataStart = 128 + 4 + 12 * count($tags);
+    $table = pack('N', count($tags));
+    $data = '';
+    foreach ($tags as $signature => $bytes) {
+        $table .= $signature.pack('NN', $dataStart + strlen($data), strlen($bytes));
+        $data .= $bytes;
+    }
+
+    $header = pack('N', $dataStart + strlen($data))."\0\0\0\0".pack('N', 0x02100000)
+        .'mntrRGB XYZ '.pack('n6', 2026, 1, 1, 0, 0, 0).'acsp'.str_repeat("\0", 28)
+        .$xyz(0.9642, 1.0, 0.8249).str_repeat("\0", 48);
+
+    $iccp = "ICC profile\0\0".gzcompress($header.$table.$data);
+    $png = imageBytes('png', 80, 50);
+
+    // The iCCP chunk goes right after the 8-byte signature and 25-byte IHDR.
+    return substr($png, 0, 33).pack('N', strlen($iccp)).'iCCP'.$iccp.pack('N', crc32('iCCP'.$iccp)).substr($png, 33);
+}
+
+/**
  * The color names at the centers of the stored avatar's four quadrants:
  * top left, top right, bottom left, bottom right.
  *
@@ -168,7 +219,55 @@ describe('upload', function () {
     it('rejects a file over 2 MB', function () {
         $this->actingAs(User::factory()->create())
             ->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->image('big.png')->size(2049)])
-            ->assertSessionHasErrors(['avatar' => 'The profile picture field must not be greater than 2048 kilobytes.']);
+            ->assertSessionHasErrors(['avatar' => 'The profile picture must be at most 2 MB.']);
+    });
+
+    it('names the 2 MB limit when PHP refuses a file over its own upload limit', function () {
+        $refused = new UploadedFile(sys_get_temp_dir().'/missing.png', 'big.png', null, UPLOAD_ERR_INI_SIZE, true);
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('avatar.update'), ['avatar' => $refused])
+            ->assertSessionHasErrors(['avatar' => 'The profile picture could not be uploaded. It must be at most 2 MB.']);
+
+        expect(Storage::disk('local')->allFiles())->toBe([]);
+    });
+
+    it('accepts a PNG with an embedded sRGB color profile, as Photoshop saves one', function () {
+        $user = User::factory()->create();
+        $upload = srgbProfilePng();
+        expect($upload)->toContain('iCCP')
+            ->and(gzuncompress(substr($upload, strpos($upload, "ICC profile\0\0") + 13)))->toContain('sRGB IEC61966-2.1');
+
+        $this->actingAs($user)
+            ->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('export.png', $upload)])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('profile.edit'));
+
+        $info = getimagesizefromstring(storedAvatar($user->refresh()));
+        expect([$info[0], $info[1], $info['mime']])->toBe([512, 512, 'image/webp']);
+    });
+
+    it('keeps an image that PHP\'s decoder only warns about', function () {
+        // PHP's bundled GD passes libpng's warnings on as PHP warnings, which
+        // Laravel turns into exceptions. The GD build running the tests may
+        // not, so the decoder here warns the way the bundled one does.
+        $this->app->instance(ImageReencoder::class, new class extends ImageReencoder
+        {
+            protected function decode(string $bytes): GdImage|false
+            {
+                trigger_error('imagecreatefromstring(): gd-png: libpng warning: iCCP: known incorrect sRGB profile', E_USER_WARNING);
+
+                return parent::decode($bytes);
+            }
+        });
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->createWithContent('export.png', srgbProfilePng())])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('profile.edit'));
+
+        expect(getimagesizefromstring(storedAvatar($user->refresh()))['mime'])->toBe('image/webp');
     });
 
     it('rejects an image wider or taller than 4096 pixels', function () {
