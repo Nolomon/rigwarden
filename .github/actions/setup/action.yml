@@ -13,7 +13,7 @@ runs:
       uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
       with:
         php-version: '8.6'
-        extensions: gd, intl, pdo_pgsql, pdo_sqlite, sodium
+        extensions: exif, gd, intl, pdo_pgsql, pdo_sqlite, sodium
         tools: composer:v2
         coverage: none
 

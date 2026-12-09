@@ -45,7 +45,8 @@ class ImageReencoder
     }
 
     /**
-     * Decode the image, crop it to a centered square, and encode a new WebP.
+     * Decode the image, turn it upright, crop it to a centered square, and
+     * encode a new WebP.
      *
      * @throws RuntimeException when the file isn't an image that can be decoded
      */
@@ -60,6 +61,10 @@ class ImageReencoder
 
         if ($source === false) {
             throw new RuntimeException('The image could not be decoded.');
+        }
+
+        if (str_starts_with($bytes, "\xFF\xD8")) {
+            $source = $this->upright($source, $this->exifOrientation($path));
         }
 
         $width = imagesx($source);
@@ -90,6 +95,51 @@ class ImageReencoder
         }
 
         return $webp;
+    }
+
+    /**
+     * The JPEG's EXIF orientation (1 to 8), or 1 when it has none. Phone
+     * cameras often store pixels sideways and set this tag instead of
+     * rotating them, and re-encoding drops the tag, so it must be applied.
+     */
+    private function exifOrientation(string $path): int
+    {
+        if (! function_exists('exif_read_data')) {
+            return 1;
+        }
+
+        $exif = $this->quietly(fn (): array|false => exif_read_data($path));
+        $orientation = is_array($exif) ? ($exif['Orientation'] ?? 1) : 1;
+
+        return is_int($orientation) && $orientation >= 1 && $orientation <= 8 ? $orientation : 1;
+    }
+
+    /**
+     * Rotate and mirror the image the way its EXIF orientation says to
+     * display it. imagerotate() turns counterclockwise, so -90 is clockwise.
+     */
+    private function upright(GdImage $image, int $orientation): GdImage
+    {
+        if (in_array($orientation, [2, 7], true)) {
+            imageflip($image, IMG_FLIP_HORIZONTAL);
+        }
+
+        if (in_array($orientation, [4, 5], true)) {
+            imageflip($image, IMG_FLIP_VERTICAL);
+        }
+
+        $degrees = match ($orientation) {
+            3 => 180,
+            5, 6, 7 => -90,
+            8 => 90,
+            default => 0,
+        };
+
+        if ($degrees === 0) {
+            return $image;
+        }
+
+        return imagerotate($image, $degrees, 0) ?: throw new RuntimeException('Could not rotate the image.');
     }
 
     /**
