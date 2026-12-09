@@ -34,6 +34,10 @@
       "Bash(php artisan migrate:fresh:*)",
       "Bash(php artisan db:wipe:*)",
       "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push *+*)",
       "Bash(gh pr merge:*)"
     ]
   },
