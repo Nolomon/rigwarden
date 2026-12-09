@@ -64,7 +64,11 @@ class HandleInertiaRequests extends Middleware
             'email' => $user->email,
             'email_verified_at' => $user->email_verified_at?->toIso8601String(),
             'two_factor_enabled' => $user->hasEnabledTwoFactorAuthentication(),
-            'avatar' => null,
+            // The hash changes the URL when the picture changes, so browsers
+            // don't keep showing a cached old one.
+            'avatar' => $user->avatar_path === null
+                ? null
+                : route('avatar.show', ['v' => substr(hash('sha256', $user->avatar_path), 0, 12)], absolute: false),
         ];
     }
 }

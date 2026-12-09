@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
+import ProfilePicture from '@/components/profile-picture';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,6 +30,8 @@ export default function Profile({
             <Head title="Profile settings" />
 
             <h1 className="sr-only">Profile settings</h1>
+
+            <ProfilePicture />
 
             <div className="space-y-6">
                 <Heading
